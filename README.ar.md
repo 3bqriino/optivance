@@ -190,4 +190,11 @@ python -m optivance compat validate
 - **المساهمة:** راجع [CONTRIBUTING.md](CONTRIBUTING.md) و [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **الرخصة:** رخصة **MIT** ([LICENSE](LICENSE)، [SOURCES.md](SOURCES.md)، [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)).
 
+---
+
+## الشكر والتقدير (Acknowledgments & Credits)
+
+مشروع **OPTIVANCE** من فكرة وتصميم وإدارة [@3bqriino](https://github.com/3bqriino).  
+تم تطوير الكود ومراجعة الأمان والتوثيق والاختبارات بالتعاون مع مساعدَي الهندسة بالذكاء الاصطناعي **Google Antigravity** و **Claude**.
+
 </div>

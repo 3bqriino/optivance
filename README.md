@@ -201,3 +201,10 @@ Optivance transparently discloses its boundaries in [docs/limitations.md](docs/l
 - **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - **License:** MIT License ([LICENSE](LICENSE), [SOURCES.md](SOURCES.md), [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)).
 - **Roadmap:** `v1.0.0-rc.1` completes all 5 engines and 26 modules for Tier 1 execution. Post-`v1.0.0` roadmap items include visual brand assets, live OAuth integration testing with user accounts, live external host agent verification, and opt-in controlled CMS execution plugins.
+
+---
+
+## Acknowledgments & Credits
+
+**OPTIVANCE** is conceived, architected, and maintained by [@3bqriino](https://github.com/3bqriino).  
+Engineering, security auditing, documentation, and verification workflows were developed in collaboration with AI engineering assistants **Google Antigravity** and **Claude**.
