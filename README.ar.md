@@ -1,11 +1,13 @@
 <div dir="rtl">
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/github/logo-wordmark-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="assets/github/logo-wordmark.svg" />
-    <img src="assets/github/logo-wordmark.svg" alt="OPTIVANCE — نظام مفتوح المصدر لذكاء الـ SEO والـ GEO والـ AEO والنمو العضوي" width="460" />
-  </picture>
+  <a href="https://optivance.3bqriino.com/ar">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/github/logo-wordmark-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="assets/github/logo-wordmark.svg" />
+      <img src="assets/github/logo-wordmark.svg" alt="OPTIVANCE — نظام مفتوح المصدر لذكاء الـ SEO والـ GEO والـ AEO والنمو العضوي" width="460" />
+    </picture>
+  </a>
 </p>
 
 <p align="center">
@@ -13,57 +15,66 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> | <strong>العربية</strong>
+  <a href="https://optivance.3bqriino.com/ar"><img src="https://img.shields.io/badge/Website-optivance.3bqriino.com-409A5D?style=for-the-badge&labelColor=111110" alt="الموقع الرسمي" /></a>
+  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/Version-v1.0.0--rc.2-FBC43A?style=for-the-badge&labelColor=111110" alt="الإصدار v1.0.0-rc.2" /></a>
+  <a href="https://github.com/3bqriino/optivance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/3bqriino/optivance/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=111110&color=409A5D" alt="حالة الاختبارات الآلية" /></a>
 </p>
 
-> **حالة الإصدار:** **`v1.0.0-rc.2` (مرشح الإصدار الثاني)**  
-> **الرخصة:** MIT (تطوير Clean-Room أصلي بالكامل) | **بيئة التشغيل:** Python 3.11+ | **المكتبات الخارجية الإجبارية:** `0` (`dependencies = []`)
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-111110?style=flat-square&logo=python&logoColor=FBC43A" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/Mandatory_Dependencies-0-409A5D?style=flat-square" alt="بدون مكتبات إجبارية" />
+  <img src="https://img.shields.io/badge/Tests-161_Passing-409A5D?style=flat-square" alt="161 اختبار ناجح" />
+  <img src="https://img.shields.io/badge/Benchmarks-16%2F16_F01--F16-D8C9EF?style=flat-square&labelColor=111110" alt="16/16 اختبار معياري" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F5EFDF?style=flat-square&labelColor=111110" alt="رخصة MIT" /></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> &nbsp;•&nbsp;
+  <strong>العربية</strong> &nbsp;•&nbsp;
+  <a href="https://optivance.3bqriino.com/ar">الموقع والتوثيق العربي</a> &nbsp;•&nbsp;
+  <a href="https://optivance.3bqriino.com">الموقع الإنجليزي</a> &nbsp;•&nbsp;
+  <a href="#التثبيت-والتشغيل-السريع">التشغيل السريع</a> &nbsp;•&nbsp;
+  <a href="#المعمارية-ذات-المحركات-الخمسة">المعمارية</a> &nbsp;•&nbsp;
+  <a href="#منهجية-الاختبارات-المعيارية-benchmarks">الاختبارات المعيارية</a> &nbsp;•&nbsp;
+  <a href="#نموذج-الأمان-وأوضاع-التشغيل-الأربعة">الأمان</a>
+</p>
+
+---
+
+## نظرة سريعة (`v1.0.0-rc.2`)
+
+| البُعد | الحالة الموثّقة |
+|---|---|
+| **الموقع الرسمي والتوثيق** | [optivance.3bqriino.com/ar](https://optivance.3bqriino.com/ar) (ثنائي اللغة عربي / إنجليزي) |
+| **بيئة التشغيل والاعتماديات** | مكتبة Python 3.11+ القياسية فقط — **`0` مكتبات خارجية إجبارية** (`dependencies = []`) |
+| **المعمارية** | **5 محركات** • **26 وحدة** • **3 مستويات تشغيل** • **5 عقود Draft 2020-12** • **4 أوضاع أمان** |
+| **حزم الاختبار والأمان** | **`161/161`** اختبار صارم (`-W error`) • **`154`** اختبار بدون `pip` • **`59/59`** اختبار أمان |
+| **الاختبارات المعيارية المحلية** | **`16/16`** بيئة مصطنعة (`F01`–`F16`) • دقة واسترجاع **`100%`** • **`41/41`** تحقق عبر `AuditGate` |
+| **دقة التوجيه وحجم المهارة** | **`97.78%`** (`44/45`) دقة توجيه محجوبة • `SKILL.md` بحجم **`890` توكن** (`< 3,500`) |
 
 ---
 
 ## ما هو OPTIVANCE؟
 
-**OPTIVANCE** هو **Agent Skill** مفتوح المصدر وأداة سطر أوامر (**Python CLI**) معيارية تركز على الأمان والدقة العلمية، ومصممة لـ **Technical SEO** واستراتيجية البحث والمحتوى وتحسين الظهور في محركات الإجابة بالذكاء الاصطناعي (**GEO / AEO**) و**النمو العضوي (Organic Growth)** والقياس والمراقبة.
-
-المشروع مبني على معيار [Agent Skills Specification](https://agentskills.io/specification) المفتوح لتمكين المطورين والـ AI Agents من تشغيل تحليلات موثوقة وقائمة على الأدلة بدون اشتراكات APIs مدفوعة وبدون مكتبات خارجية إجبارية في المستوى الأساسي (Tier 1).
-
----
-
-## المشكلة التي يعالجها المشروع
-
-معظم أدوات أتمتة الـ SEO الحالية تعاني من واحدة أو أكثر من هذه المشاكل:
-- **الاعتماد على APIs مدفوعة:** أبسط عمليات الفحص التقني تتوقف بدون اشتراكات تجارية مكلفة.
-- **تأليف الأرقام (Hallucinated Metrics):** كثير من الأدوات المدعومة بالذكاء الاصطناعي تخترع أرقام Search Volume أو Traffic أو Rankings أو AI Citations عند غياب مصدر بيانات حقيقي.
-- **مخاطر أمنية في الاتصال بالشبكة:** جلب روابط خارجية بدون حماية يعرض النظام لهجمات SSRF و DNS Rebinding وتحميل ردود غير محدودة الحجم وهجمات Prompt Injection.
-- **الاحتكار لمنصة واحدة:** تعليمات وأدوات مرتبطة بمزود ذكاء اصطناعي واحد فقط.
-
-يعالج **OPTIVANCE** هذه التحديات عبر **انضباط معرفي صارم (Epistemic Discipline)** يفصل بين الحقائق المرصودة وبيانات المزودين والتقديرات والاستنتاجات، وبنية أمنية متكاملة بـ **Socket-level DNS Pinning** وبوابة تدقيق **`AuditGate`**، مع تشغيل كامل على مكتبة Python القياسية فقط.
-
----
-
-## القدرات الأساسية
-
-- **التحليل التقني والاستكشاف (Technical SEO & Discovery):** محلل `robots.txt` متوافق مع معيار **RFC 9309**، محلل خرائط مواقع XML و Gzip محمي ضد هجمات XXE، زاحف BFS محدود ومضبوط، متتبع تحويلات (Redirect Tracer)، تحليل شبكة الروابط الداخلية (Link Graph)، فحص الـ Indexability والـ Canonical والـ On-Page والـ Structured Data (JSON-LD / Microdata) والـ Hreflang وأدلة الأداء المحلية.
-- **البحث والمحتوى والظهور في الذكاء الاصطناعي (Search, Content & GEO/AEO):** توحيد وتحليل الكلمات المفتاحية بالعربية والإنجليزية وتصنيف نية البحث (Search Intent)، استيراد بيانات SERP المصرح بها، تحليل فجوات المنافسين للمحتوى العام فقط، عنقدة المواضيع (Topic Clustering)، تدقيق المحتوى وإنشاء ملخصات تحريرية (Content Briefs)، ضوابط المحتوى البرمجي ومتعدد اللغات (مع الحفاظ على اللهجات العربية مثل المصرية بدون تحويل قسري)، وجاهزية الـ GEO/AEO وسياسات زواحف الذكاء الاصطناعي (`GPTBot`, `ClaudeBot`, `PerplexityBot`, `OAI-SearchBot`).
-- **ذكاء النمو العضوي (Organic Growth Intelligence):** تأهيل فرص الروابط الأخلاقية (ورفض الروابط المدفوعة وشبكات PBN ومزارع الروابط والـ Spam)، زوايا Digital PR مدعومة بأدلة، إعادة توظيف المحتوى إلى 8 صيغ مختلفة مع الحفاظ على اللهجة والسياق، تقييم تجربة البحث والتحويل (**SXO / CRO**)، وإدارة تجارب النمو بـ 9 حالات مع مستودع تعلّم محمول بصيغة JSON (`LearningRepository`).
-- **القياس والمراقبة والتقارير (Measurement, Monitoring & Reporting):** طبقة موحدة للمزودين (`ProviderAdapter` + `FallbackLadder` من 5 مستويات + `QuotaTracker`)، محولات اختيارية لـ Google Search Console و PSI/CrUX و GA4 و Bing Webmaster و IndexNow (محمي ببوابة موافقة)، مستورد CSV بدون `pandas` لـ 6 أنواع بيانات مع حماية ضد حقن معادلات الجداول، لقطات مراقبة محمية ببصمة **SHA-256** لكشف التغييرات والتراجعات (**Drift Detection**)، وتقارير Markdown و JSON و HTML مستقلة محمية ضد XSS.
-- **الاختبارات المعيارية والتوافق عبر الوكلاء (Benchmarks & Cross-Agent):** 16 بيئة اختبار محلية مصطنعة (`F01`–`F16`) بمطابقة صارمة 1-إلى-1 وتحقق فعلي عبر `AuditGate`، وتقييم دقة توجيه الأوامر على 45 حالة محجوبة (Held-Out)، ومحولات خفيفة (`universal`, `claude`, `codex`, `antigravity`).
+**OPTIVANCE** (`v1.0.0-rc.2`) هو **Agent Skill** مفتوح المصدر وأداة سطر أوامر (**Python CLI**) معيارية تركز على الأمان والانضباط المعرفي، ومصممة لـ **Technical SEO** واستراتيجية البحث والمحتوى وتحسين الظهور في محركات الإجابة بالذكاء الاصطناعي (**GEO / AEO**) و**النمو العضوي** والقياس والمراقبة. مبني على معيار [Agent Skills Specification](https://agentskills.io/specification) ليعمل بدون اشتراكات APIs مدفوعة وبدون مكتبات خارجية إجبارية.
 
 ---
 
 ## المعمارية ذات المحركات الخمسة
 
-![OPTIVANCE Five-Engine Architecture](assets/github/architecture-overview.svg)
+<p align="center">
+  <img src="assets/github/architecture-overview.svg" alt="معمارية OPTIVANCE ذات المحركات الخمسة (v1.0.0-rc.2)" width="100%" />
+</p>
 
-| المحرك | النطاق | المسارات الرئيسية |
+| المحرك | القدرات الأساسية | المسارات الرئيسية |
 |---|---|---|
-| **01. نواة الأمان والتنفيذ** | التحقق من الروابط، حماية SSRF و DNS Pinning، الميزانيات، التخزين المؤقت، إخفاء الأسرار، عزل Prompt Injection، بوابة `AuditGate` | `scripts/core/` |
-| **02. الاستكشاف والـ Technical SEO** | محلل RFC 9309 `robots.txt`، خرائط المواقع الآمنة، الزاحف المحدود، شبكة الروابط، الفهرسة، On-Page، البيانات المنظمة، Hreflang، CWV | `scripts/discovery/`, `scripts/crawler/`, `scripts/audits/`, `scripts/performance/` |
-| **03. البحث والمحتوى والـ GEO/AEO** | الكلمات المفتاحية ونية البحث، SERP والمنافسين، عنقدة المواضيع، تدقيق المحتوى والـ Briefs، الضوابط متعددة اللغات، جاهزية الذكاء الاصطناعي | `scripts/search/`, `scripts/content/`, `scripts/ai_visibility/` |
-| **04. ذكاء النمو العضوي** | فرص الروابط الأخلاقية والـ Digital PR، إعادة توظيف وتوزيع المحتوى، SXO/CRO، تجارب النمو ومستودع التعلّم | `scripts/growth/` |
-| **05. القياس والتكامل والتقييم** | محولات المزودين الاختيارية، مستورد CSV، لقطات المراقبة وكشف الـ Drift، التقارير الآمنة، محولات الوكلاء، اختبارات `F01`–`F16` | `integrations/`, `scripts/monitoring/`, `scripts/reporting/`, `adapters/`, `evals/` |
+| **01. نواة الأمان والتنفيذ** | حماية SSRF و DNS Pinning، الميزانيات، التخزين المؤقت، إخفاء الأسرار، عزل Prompt Injection، بوابة `AuditGate` بأربعة أوضاع | `scripts/core/` |
+| **02. الاستكشاف والـ Technical SEO** | محلل RFC 9309 `robots.txt`، خرائط XML/gzip محمية من XXE مع اكتشاف احتياطي، زاحف BFS محدود، شبكة الروابط، الفهرسة والـ Canonical، On-Page، البيانات المنظمة، Hreflang + كشف المواقع متعددة اللغات، وأدلة الأداء (`decoded_html_bytes`) | `scripts/discovery/`, `scripts/crawler/`, `scripts/audits/`, `scripts/performance/` |
+| **03. البحث والمحتوى والـ GEO/AEO** | الكلمات المفتاحية بالعربية والإنجليزية ونية البحث، SERP والمنافسين، عنقدة المواضيع، عدّ كلمات الصفحة الكاملة وتدقيق المحتوى، الضوابط متعددة اللغات، جاهزية GEO/AEO (بمقام ديناميكي `v1.1.0`) وسياسات زواحف الذكاء الاصطناعي | `scripts/search/`, `scripts/content/`, `scripts/ai_visibility/` |
+| **04. ذكاء النمو العضوي** | تأهيل فرص الروابط الأخلاقية والـ Digital PR، إعادة توظيف المحتوى لـ 8 صيغ مع الحفاظ على اللهجة العربية، SXO/CRO، تجارب النمو بـ 9 حالات ومستودع `LearningRepository` | `scripts/growth/` |
+| **05. القياس والتكامل والتقييم** | طبقة `ProviderAdapter` + `FallbackLadder` + `QuotaTracker`، محولات اختيارية لـ Google/Bing و IndexNow، مستورد CSV بدون `pandas`، لقطات مراقبة ببصمة SHA-256، تقارير HTML/MD/JSON آمنة، محولات الوكلاء، واختبارات `F01`–`F16` | `integrations/`, `scripts/monitoring/`, `scripts/reporting/`, `adapters/`, `evals/` |
 
-راجع [docs/architecture.md](docs/architecture.md) للتفاصيل الكاملة ومخططات تدفق البيانات وعقود الـ JSON Schema الخمسة.
+راجع [docs/architecture.md](docs/architecture.md) أو صفحة المعمارية على [optivance.3bqriino.com/ar/docs/architecture](https://optivance.3bqriino.com/ar/docs/architecture).
 
 ---
 
@@ -78,6 +89,7 @@ python --version
 # 2. استنساخ المستودع والتشغيل المباشر بدون أي مكتبات خارجية (Tier 1)
 git clone https://github.com/3bqriino/optivance.git optivance
 cd optivance
+python -m optivance --version
 python -m optivance audit https://example.com --dry-run
 
 # 3. تشغيل حزمة الاختبارات الكاملة (تعمل بالمكتبة القياسية فقط)
@@ -89,43 +101,25 @@ pip install -e ".[dev]"
 
 <div dir="rtl">
 
-راجع [docs/installation.md](docs/installation.md) و [docs/quickstart.md](docs/quickstart.md) لتفاصيل التشغيل على Windows و macOS و Linux.
-
 ---
 
 ## استخدام سطر الأوامر (CLI)
-
-![OPTIVANCE Tier 1 CLI Overview](assets/github/cli-overview.png)
 
 كل الأوامر تعمل في وضع **Discovery (للقراءة فقط)** بشكل افتراضي:
 
 </div>
 
 ```bash
-# التحقق من الإصدار وفحص Technical SEO (تشغيل تجريبي أو زحف محدود)
+# التحقق من الإصدار وفحص Technical SEO (تجريبي، زحف عام محدود، أو فحص محلي آمن)
 python -m optivance --version
 python -m optivance audit https://example.com --dry-run
 python -m optivance audit https://example.com --max-pages 50 --format markdown
-
-# الفحص المحلي الآمن (يسمح فقط بالعنوان والمنفذ المحددين للبذرة الأولى بدون فتح الشبكة الداخلية)
 python -m optivance audit http://127.0.0.1:8080/ --allow-local-targets --format json
 
 # تدقيق المحتوى (إحصاء كلمات الصفحة الكاملة) وتحليل GEO/AEO وتقرير الفرص الموحد
 python -m optivance content audit https://example.com --max-pages 20
 python -m optivance geo analyze https://example.com --max-pages 20
 python -m optivance opportunities report https://example.com --max-pages 20
-
-# تحليل وعنقدة الكلمات المفتاحية من CSV أو JSON
-python -m optivance keywords analyze keywords.csv --format markdown
-python -m optivance topics cluster --input keywords.csv
-
-# إنشاء Content Brief وفحص جاهزية GEO/AEO
-python -m optivance content brief --topic "technical seo architecture"
-python -m optivance geo analyze https://example.com --max-pages 20
-
-# النمو العضوي (Digital PR وتجارب النمو)
-python -m optivance growth pr --topic "core web vitals study" --brand "Acme"
-python -m optivance growth experiment --objective "تحسين وضوح زر الدعوة للإجراء" --hypothesis "توضيح النص يرفع التسجيل" --kpi "signup_rate"
 
 # المزودون، استيراد CSV، المراقبة، التقارير، الاختبارات المعيارية والتوافق
 python -m optivance providers status
@@ -140,70 +134,46 @@ python -m optivance compat validate
 
 <div dir="rtl">
 
----
-
-## التكاملات الاختيارية مع المزودين
-
-![Optional Provider Status — Offline & Disabled by Default](assets/github/provider-status.png)
-
-جميع محولات المزودين الاختيارية (`integrations/`) **معطّلة افتراضياً** (`enabled=False`) ولا تجري أي اتصالات صامتة بالشبكة، وتم اختبارها محلياً عبر محاكاة حتمية (Deterministic Mocks)، وتتطلب بيانات اعتمادك الخاصة عند التشغيل الحي:
-- **Google Search Console** (Search Analytics + URL Inspection بصلاحيات قراءة فقط `webmasters.readonly`).
-- **PageSpeed Insights & CrUX** (فصل صارم بين بيانات الميدان `field` وبيانات المعمل `lab`).
-- **Google Analytics 4** (قراءة فقط `analytics.readonly` مع اشتراط تعريف أحداث التحويل صراحةً).
-- **Bing Webmaster Tools & IndexNow** (إرسال IndexNow مقفول بوضع `Controlled Execution` وموافقة بشرية `approved_by`).
-- **مستورد CSV القياسي** (6 أنواع بيانات، رفض الأعمدة المجهولة، وحماية ضد حقن معادلات الجداول).
+<details>
+<summary><strong>عرض لقطة حقيقية لمخرجات سطر الأوامر (CLI)</strong></summary>
+<br />
+<p align="center">
+  <img src="assets/github/cli-overview.png" alt="مخرجات سطر أوامر OPTIVANCE" width="100%" />
+</p>
+</details>
 
 ---
 
-## منهجية الاختبارات المعيارية (Benchmarks)
+## التكاملات الاختيارية والاختبارات المعيارية (Benchmarks)
 
-![Synthetic Local Ground-Truth Benchmarks F01-F16](assets/github/benchmark-results.png)
+- جميع محولات المزودين الاختيارية (`GSC`, `PSI/CrUX`, `GA4`, `Bing`, `IndexNow`) **معطّلة افتراضياً** ولا تجري أي اتصالات صامتة، وتم اختبارها محلياً عبر Mocks حتمية.
+- `evals/benchmark_runner.py` يشغّل 16 بيئة اختبار محلية **مصطنعة** (`F01`–`F16`): **`16/16`** ناجحة، دقة واسترجاع **`100%`**، **`0`** إنذارات كاذبة حرجة/عالية في `F01`، **`41/41`** تحقق عبر `AuditGate`، ودقة توجيه **`97.78%`**.
 
-*ملاحظة: النتائج المعروضة مأخوذة من تشغيل حقيقي على 16 بيئة اختبار محلية **مصطنعة** (`F01`–`F16`) بدون الاتصال بأي مواقع خارجية.*
-
-### مثال تقرير مولّد فعلياً (بيئة الاختبار المحلية F10)
-
-![Generated Audit Report Example — Synthetic Fixture F10](assets/github/report-example.png)
-
-- **البيئات الناجحة:** `16/16` (`34` TP + `2` نتائج مساعدة موثقة + `0` FP + `0` FN ← دقة **100%** واسترجاع **100%**).
-- **إنذارات كاذبة حرجة/عالية في بيئة الأساس F01:** `0`.
-- **اكتمال الأدلة:** `100%` (`36/36`) | **التحقق عبر `AuditGate`:** `100%` (`31/31`؛ و3 بيئات `not_applicable`).
-- **دقة توجيه الأوامر (Held-Out):** `97.78%` (`44/45`) | **الاختبارات الآلية (CI):** نجحت بالكامل على **Python 3.11 و 3.12 و 3.13** + **Draft 2020-12**.
+<details>
+<summary><strong>عرض لقطات حالة المزودين ونتائج الاختبارات المعيارية ومثال التقرير</strong></summary>
+<br />
+<p align="center">
+  <img src="assets/github/provider-status.png" alt="حالة المزودين الاختياريين — معطلة افتراضياً" width="100%" />
+</p>
+<p align="center">
+  <img src="assets/github/benchmark-results.png" alt="نتائج الاختبارات المعيارية المصطنعة F01-F16" width="100%" />
+</p>
+<p align="center">
+  <img src="assets/github/report-example.png" alt="مثال تقرير مولّد فعلياً من بيئة F10" width="100%" />
+</p>
+</details>
 
 ---
 
 ## نموذج الأمان وأوضاع التشغيل الأربعة
 
-يفرض OPTIVANCE أربعة أوضاع تشغيل واضحة: `Discovery` (للقراءة فقط افتراضياً)، `Strategy` (للتخطيط والملخصات بدون تعديلات خارجية)، `Controlled Execution` (لأي إجراء كتابي بموافقة بشرية صريحة `approved_by`)، و `Continuous Monitoring` (للمراقبة وكشف الـ Drift).
-
-- **حماية SSRF و DNS Pinning على مستوى الـ Socket** لمنع الوصول للشبكات الداخلية وبيانات السحابة (Cloud Metadata) وعزل متغيرات الـ Proxy.
-- **عزل Prompt Injection** باعتبار أي محتوى خارجي بيانات غير موثوقة وليست تعليمات.
-- **إخفاء الأسرار وحماية التقارير:** إزالة التوكنز ورؤوس `Authorization` من السجلات والتقارير، وتقارير HTML مستقلة بسياسة `Content-Security-Policy: default-src 'none'` بدون أي ملفات خارجية.
-
-راجع [SECURITY.md](SECURITY.md) و [docs/security.md](docs/security.md).
+يفرض OPTIVANCE أربعة أوضاع تشغيل واضحة: `Discovery` (للقراءة فقط افتراضياً)، `Strategy`، `Controlled Execution` (بموافقة بشرية `approved_by`)، و `Continuous Monitoring` — مع حماية SSRF و DNS Pinning، وعزل Prompt Injection، وإخفاء الأسرار، وتقارير HTML محمية ضد XSS. راجع [SECURITY.md](SECURITY.md) و [docs/limitations.md](docs/limitations.md).
 
 ---
 
-## القيود الموثقة بشفافية
+## المساهمة، الرخصة، والشكر والتقدير
 
-نوثّق جميع قيود الإصدار الحالي بوضوح في [docs/limitations.md](docs/limitations.md):
-- محولات Google و Bing الاختيارية تم اختبارها محلياً عبر Mocks وتتطلب بيانات اعتمادك للتشغيل الحي.
-- محولات الوكلاء (`universal`, `claude`, `codex`, `antigravity`) اجتازت التحقق المحلي للعقود (`local_contract_verification`) ولم تُختبر بعد داخل البيئات التجارية الحية لكل وكيل.
-- استدعاء `socket.getaddrinfo()` في مكتبة Python القياسية هو استدعاء نظام متزامن لا يمكن قطعه في منتصف التنفيذ.
-- تشغيل المتصفح الخارجي عبر Playwright معطّل افتراضياً بقرار أمني حتى يتوفر عزل كامل للـ DNS داخل Chromium.
-
----
-
-## المساهمة والرخصة
-
-- **المساهمة:** راجع [CONTRIBUTING.md](CONTRIBUTING.md) و [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-- **الرخصة:** رخصة **MIT** ([LICENSE](LICENSE)، [SOURCES.md](SOURCES.md)، [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)).
-
----
-
-## الشكر والتقدير (Acknowledgments & Credits)
-
-مشروع **OPTIVANCE** من فكرة وتصميم وإدارة [@3bqriino](https://github.com/3bqriino).  
-تم تطوير الكود ومراجعة الأمان والتوثيق والاختبارات بالتعاون مع مساعدَي الهندسة بالذكاء الاصطناعي **[Google Antigravity](https://github.com/google-antigravity)** و **Claude**.
+- **المساهمة والرخصة:** [CONTRIBUTING.md](CONTRIBUTING.md) • [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) • [LICENSE](LICENSE) (MIT) • [CHANGELOG.md](CHANGELOG.md).
+- **الشكر والتقدير:** مشروع **OPTIVANCE** من فكرة وتصميم وإدارة [@3bqriino](https://github.com/3bqriino) ([optivance.3bqriino.com/ar](https://optivance.3bqriino.com/ar)). تم تطوير الكود ومراجعة الأمان والتوثيق والاختبارات بالتعاون مع مساعدَي الهندسة بالذكاء الاصطناعي **[Google Antigravity](https://github.com/google-antigravity)** و **Claude**.
 
 </div>
