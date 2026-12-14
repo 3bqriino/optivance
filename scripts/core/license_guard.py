@@ -33,6 +33,8 @@ EXCLUDED_DIRS: frozenset[str] = frozenset({
     "venv",
     "__pycache__",
     ".pytest_cache",
+    "node_modules",
+    "optivance-website",
     "research",
 })
 

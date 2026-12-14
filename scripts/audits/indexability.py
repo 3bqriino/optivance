@@ -431,4 +431,52 @@ def audit_indexability(crawl: CrawlResult) -> list[dict[str, Any]]:
                 )
             )
 
+    # 6. F2 — Aggregated site-level recommendation for indexable HTTP 200 pages missing canonical
+    missing_canonical_urls: list[str] = []
+    for url in sorted(crawl.pages):
+        page = crawl.pages[url]
+        if page.http_status != 200 or page.indexability != "indexable":
+            continue
+        has_html_canon = bool(page.extracted and page.extracted.canonical_urls)
+        has_http_canon = bool(page.http_canonicals)
+        if not has_html_canon and not has_http_canon:
+            missing_canonical_urls.append(url)
+
+    if missing_canonical_urls:
+        seq += 1
+        findings.append(
+            _make_finding(
+                seq=seq,
+                category="indexability",
+                affected_url="sitewide",
+                title="Indexable pages missing self-referencing canonical declaration",
+                description=(
+                    f"{len(missing_canonical_urls)} crawled indexable HTTP 200 page(s) declare neither an HTML "
+                    "<link rel='canonical'> nor an HTTP Link canonical header. Missing a canonical tag is not "
+                    "automatic proof of duplicate content, but explicit self-referencing canonicals help "
+                    "consolidate parameter or protocol variants."
+                ),
+                evidence_summary=(
+                    f"{len(missing_canonical_urls)} indexable HTTP 200 page(s) lack HTML and HTTP canonical declarations."
+                ),
+                measured_values={
+                    "missing_canonical_count": len(missing_canonical_urls),
+                    "sample_urls": [redact_url(u) for u in missing_canonical_urls[:20]],
+                },
+                limitations=[default_limitation],
+                evidence_source="direct_http",
+                rule_provenance="industry_practice",
+                source_reference_url=_CANONICAL_REF,
+                severity="Informational",
+                confidence="Confirmed",
+                impact="Low",
+                effort="Low",
+                risk="Low",
+                recommendation="Add explicit self-referencing rel='canonical' declarations on indexable HTTP 200 pages.",
+                verification_method="Re-crawl sample pages and confirm each indexable HTTP 200 page declares a self-canonical.",
+                observed_at=now_iso,
+            )
+        )
+        findings[-1]["affected_url_count"] = len(missing_canonical_urls)
+
     return findings

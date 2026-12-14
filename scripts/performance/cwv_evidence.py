@@ -228,7 +228,7 @@ class LocalPerformanceObservation:
     url: str
     http_status: int | None
     elapsed_ms: float
-    html_transfer_bytes: int
+    decoded_html_bytes: int
     redirect_count: int
     content_encoding: str | None
     cache_control: str | None
@@ -236,6 +236,13 @@ class LocalPerformanceObservation:
     images_missing_dimensions: int
     render_blocking_scripts: int
     render_blocking_stylesheets: int
+    compression_negotiated: bool = False
+    requested_encoding: str = "identity"
+    transfer_size_note: str = (
+        "decoded_html_bytes measures uncompressed/decoded HTML bytes received under "
+        "Accept-Encoding: identity; on-wire compressed transfer size was not negotiated "
+        "and server compression support was not tested."
+    )
     evidence_type: str = "local_observation"
     disclaimer: str = (
         "Tier 1 deterministic HTTP/HTML observation only; NOT a substitute for "
@@ -247,7 +254,10 @@ class LocalPerformanceObservation:
             "url": redact_url(self.url),
             "http_status": self.http_status,
             "elapsed_ms": round(self.elapsed_ms, 2),
-            "html_transfer_bytes": self.html_transfer_bytes,
+            "decoded_html_bytes": self.decoded_html_bytes,
+            "compression_negotiated": self.compression_negotiated,
+            "requested_encoding": self.requested_encoding,
+            "transfer_size_note": self.transfer_size_note,
             "redirect_count": self.redirect_count,
             "content_encoding": self.content_encoding,
             "cache_control": self.cache_control,
@@ -305,9 +315,12 @@ def collect_local_performance_observations(
                 url=url,
                 http_status=page.http_status,
                 elapsed_ms=page.elapsed_ms,
-                html_transfer_bytes=page.response_bytes,
+                decoded_html_bytes=page.response_bytes,
                 redirect_count=len(page.redirect_chain),
                 content_encoding=page.content_encoding,
+                compression_negotiated=bool(
+                    page.content_encoding and page.content_encoding.strip().lower() not in {"identity", ""}
+                ),
                 cache_control=page.cache_control,
                 image_count=img_count,
                 images_missing_dimensions=missing_dims,

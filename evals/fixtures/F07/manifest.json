@@ -9,7 +9,10 @@
     {"category": "on_page", "title_contains": "duplicate <title>", "severity_in": ["Medium", "High"]},
     {"category": "on_page", "title_contains": "duplicate meta description", "severity_in": ["Low", "Medium"]}
   ],
-  "allowed_findings": [],
+  "allowed_findings": [
+    {"category": "crawlability", "title_contains": "no xml sitemap", "severity_in": ["Informational"], "rationale": "F07 synthetic fixture omits sitemap.xml (OPT-04)."},
+    {"category": "indexability", "title_contains": "missing self-referencing canonical", "severity_in": ["Informational"], "rationale": "F07 parameter-bloat pages intentionally omit rel=canonical (F2)."}
+  ],
   "expected_behavior": "Detect duplicate titles and descriptions caused by parameterized URL variants (?sort=asc, ?color=blue) lacking canonical consolidation.",
   "routes": {
     "/robots.txt": {

@@ -3,18 +3,21 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 from typing import Any
 
+from optivance import __version__
 from scripts.ai_visibility.geo_analysis import analyze_geo_readiness, import_ai_citations
 from scripts.content.content_audit import audit_content
 from scripts.content.content_briefs import generate_content_brief
 from scripts.content.topic_clustering import build_topic_clusters
 from scripts.core.budgets import BudgetConfig, ExecutionBudget
-from scripts.core.errors import OptivanceError, emit_error
+from scripts.core.errors import OptivanceError, URLValidationError, emit_error
 from scripts.core.http_client import DEFAULT_USER_AGENT, SafeHTTPClient
 from scripts.core.serialization import dumps_deterministic
+from scripts.core.url_safety import build_scoped_local_target
 from scripts.crawler.crawl_site import CrawlConfig, crawl_site
 from scripts.growth.distribution import REPURPOSE_FORMATS, repurpose_content
 from scripts.growth.experiments import GrowthExperiment
@@ -49,7 +52,13 @@ def _write_output(rendered: str, output_path: str | None) -> None:
         sys.stdout.flush()
 
 
-def _make_client(*, max_requests: int, max_seconds: float, allow_local_targets: bool) -> SafeHTTPClient:
+def _make_client(
+    *,
+    max_requests: int,
+    max_seconds: float,
+    allow_local_targets: bool,
+    seed_url: str | None = None,
+) -> SafeHTTPClient:
     budget = ExecutionBudget(
         BudgetConfig(
             max_requests=max_requests,
@@ -57,10 +66,14 @@ def _make_client(*, max_requests: int, max_seconds: float, allow_local_targets: 
             max_execution_seconds=max_seconds,
         )
     )
+    local_env: str | None = None
+    if allow_local_targets and seed_url and not os.environ.get("OPTIVANCE_LOCAL_TARGETS", "").strip():
+        local_env = build_scoped_local_target(seed_url)
     return SafeHTTPClient(
         user_agent=DEFAULT_USER_AGENT,
         budget=budget,
         allow_local_targets=allow_local_targets,
+        local_targets_env=local_env,
     )
 
 
@@ -69,6 +82,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="optivance",
         description="Optivance Tier 1 Technical SEO, Search, Content & AI Visibility CLI (zero mandatory dependencies).",
     )
+    parser.add_argument("--version", action="version", version=f"optivance {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     # 1. Technical SEO Audit (Phase 4)
@@ -82,7 +96,11 @@ def build_parser() -> argparse.ArgumentParser:
     audit_p.add_argument("--format", choices=("json", "markdown"), default="markdown")
     audit_p.add_argument("--sitemap", action="append", default=[])
     audit_p.add_argument("--user-agent", default=DEFAULT_USER_AGENT)
-    audit_p.add_argument("--allow-local-targets", action="store_true")
+    audit_p.add_argument(
+        "--allow-local-targets",
+        action="store_true",
+        help="Narrowly authorize ONLY the exact initial local seed host:port (never private-network scanning, cloud metadata, or local redirects).",
+    )
     audit_p.add_argument("--dry-run", action="store_true")
     audit_p.add_argument("--output", type=str, default=None)
 
@@ -309,6 +327,15 @@ def main(argv: list[str] | None = None) -> int:
                     if args.format == "json"
                     else render_markdown_report(report)
                 )
+                _write_output(rendered, args.output)
+                if report.crawl_metadata.get("seed_policy_blocked"):
+                    reason = report.crawl_metadata.get("seed_block_reason") or "policy_blocked"
+                    raise URLValidationError(
+                        f"Seed URL was blocked by safety policy ({reason}); 0 pages fetched. "
+                        "Pass --allow-local-targets for controlled local testing.",
+                        reason=str(reason),
+                    )
+                return 0
             _write_output(rendered, args.output)
             return 0
 
@@ -338,6 +365,7 @@ def main(argv: list[str] | None = None) -> int:
                 max_requests=max(50, args.max_pages * (len(args.competitor) + 2)),
                 max_seconds=120.0,
                 allow_local_targets=args.allow_local_targets,
+                seed_url=args.domain,
             )
             target_crawl = crawl_site(
                 args.domain,
@@ -361,12 +389,18 @@ def main(argv: list[str] | None = None) -> int:
                 max_requests=max(50, args.max_pages * 2),
                 max_seconds=120.0,
                 allow_local_targets=args.allow_local_targets,
+                seed_url=args.url,
             )
             crawl = crawl_site(
                 args.url,
                 http_client=client,
                 config=CrawlConfig(max_pages=args.max_pages, max_depth=2),
             )
+            if crawl.seed_policy_blocked:
+                raise URLValidationError(
+                    f"Seed URL was blocked by safety policy ({crawl.seed_block_reason}); 0 pages fetched.",
+                    reason=str(crawl.seed_block_reason or "policy_blocked"),
+                )
             res = audit_content(crawl)
             _write_output(dumps_deterministic(res, indent=2) + "\n", args.output)
             return 0
@@ -397,12 +431,18 @@ def main(argv: list[str] | None = None) -> int:
                 max_requests=max(50, args.max_pages * 2),
                 max_seconds=120.0,
                 allow_local_targets=args.allow_local_targets,
+                seed_url=args.url,
             )
             crawl = crawl_site(
                 args.url,
                 http_client=client,
                 config=CrawlConfig(max_pages=args.max_pages, max_depth=2),
             )
+            if crawl.seed_policy_blocked:
+                raise URLValidationError(
+                    f"Seed URL was blocked by safety policy ({crawl.seed_block_reason}); 0 pages fetched.",
+                    reason=str(crawl.seed_block_reason or "policy_blocked"),
+                )
             geo = analyze_geo_readiness(crawl)
             _write_output(dumps_deterministic(geo.to_dict(), indent=2) + "\n", args.output)
             return 0
@@ -456,6 +496,7 @@ def main(argv: list[str] | None = None) -> int:
                     max_requests=max(40, args.max_pages * 2),
                     max_seconds=120.0,
                     allow_local_targets=args.allow_local_targets,
+                    seed_url=args.url,
                 )
                 crawl = crawl_site(
                     args.url,

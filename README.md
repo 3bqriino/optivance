@@ -14,7 +14,7 @@
   <strong>English</strong> | <a href="README.ar.md">العربية</a>
 </p>
 
-> **Release Status:** **`v1.0.0-rc.1` (Release Candidate)**  
+> **Release Status:** **`v1.0.0-rc.2` (Release Candidate)**  
 > **License:** MIT (Clean-Room) | **Runtime:** Python 3.11+ | **Mandatory Dependencies:** `0` (`dependencies = []`)
 
 ---
@@ -104,9 +104,13 @@ Optivance ships thin, zero-duplication adapters under `adapters/` targeting `uni
 Every command runs in **Discovery Mode (read-only)** by default:
 
 ```bash
-# Technical SEO audit (dry-run or live bounded crawl)
+# Check version & dry-run audit
+python -m optivance --version
 python -m optivance audit https://example.com --dry-run
 python -m optivance audit https://example.com --max-pages 50 --format markdown
+
+# Controlled local testing (narrowly authorizes ONLY the exact initial seed host:port)
+python -m optivance audit http://127.0.0.1:8080/ --allow-local-targets --format json
 
 # Keyword & topic analysis from CSV/JSON
 python -m optivance keywords analyze keywords.csv --format markdown

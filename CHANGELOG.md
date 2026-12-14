@@ -4,6 +4,23 @@ All notable changes to **Optivance** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0-rc.2] — Real-World Validation Remediation
+
+### Fixed
+- **OPT-01 (Full-Page Word Count):** Added streaming O(1)-memory `visible_text_word_count` in `scripts/crawler/html_extract.py` (excluding `<script>`, `<style>`, `<noscript>`, `<template>`, and `hidden`/`aria-hidden="true"`, preserving Arabic/Unicode and split inline nodes) while keeping `visible_text_sample` bounded at 4,000 chars; updated `scripts/content/content_audit.py` to use full-page word counts.
+- **OPT-02 (HTML Transfer-Size Semantics):** Replaced misleading `html_transfer_bytes` with `decoded_html_bytes`, `compression_negotiated`, `requested_encoding="identity"`, and `transfer_size_note` in `scripts/performance/cwv_evidence.py`.
+- **OPT-03 (Primary Language Selection):** Updated `scripts/reporting/technical_audit.py` to prefer the seed page's valid `html[lang]`, falling back to frequency across HTTP 200 pages and seed text detection instead of alphabetical sorting.
+- **OPT-04 (Sitemap Discovery Fallback):** Added bounded conventional fallback to `/sitemap.xml` and `/sitemap_index.xml` when `robots.txt` omits `Sitemap:`, recording `discovery_source`, `attempted` outcomes, warnings, and one sitewide Informational finding if none is found.
+- **OPT-05 (`--allow-local-targets` Usability & Safety):** Narrowly scoped `--allow-local-targets` to the exact initial seed `host:port` via `build_scoped_local_target()` without weakening DNS pinning, metadata blocking, or redirect validation; surfaced `seed_policy_blocked` warnings and non-zero exit code when 0 pages are fetched due to policy rejection.
+- **OPT-06 (Entity Consistency Not-Evaluated):** Updated `scripts/ai_visibility/entity_consistency.py` and `scripts/ai_visibility/geo_analysis.py` (`GEO_SCORE_VERSION = "1.1.0"`) to return `consistent=None`, `status="not_evaluated"`, `reason="insufficient_entities"` when zero brand/org entities are observed and compute GEO scores dynamically against `evaluated_max_points`.
+
+### Added
+- **F1 (Missing Hreflang on Multilingual Sites):** Added multilingual locale-path group detection in `scripts/audits/hreflang.py` emitting one aggregated `Medium`/`Medium` finding per credible multilingual group lacking reciprocal hreflang.
+- **F2 (Missing Canonical Tags):** Added aggregated sitewide `Informational` finding in `scripts/audits/indexability.py` for indexable HTTP 200 pages lacking HTML and HTTP Link canonical declarations.
+- **F3 (Date Context & Structured Data in Technical Audit):** Surfaced `content_signals_summary` across `TechnicalAuditReport` JSON, Markdown, and standalone HTML renderers (`render_report.py`).
+- **Phase D (Bounded-Crawl Orphan Aggregation):** Aggregated unverified orphan candidates into one `Informational` sitewide summary finding when bounded crawl coverage is incomplete.
+- **Phase E (Version Consistency):** Unified version `1.0.0-rc.2` (`1.0.0rc2`) across `optivance/__init__.py`, `pyproject.toml`, `SKILL.md`, and CLI `--version`.
+
 ## [1.0.0-rc.1] — Release Candidate (Engineering Closure)
 
 ### Added — Phase 9 (Finalization, GitHub Preparation & Release Candidate)

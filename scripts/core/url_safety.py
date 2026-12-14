@@ -704,3 +704,15 @@ def is_same_origin(first: ValidatedURL, second: ValidatedURL) -> bool:
         and first.hostname == second.hostname
         and first.port == second.port
     )
+
+
+def build_scoped_local_target(seed_url: str) -> str:
+    """Return a narrowly scoped ``hostname:port`` allowlist string for an explicit local seed.
+
+    Used when a user explicitly supplies ``--allow-local-targets`` on the CLI without
+    setting ``OPTIVANCE_LOCAL_TARGETS``: authorizes ONLY the exact initial seed host
+    and port, never private subnets, never cloud metadata, and never redirect hops.
+    """
+    parsed = validate_url_syntax(seed_url)
+    host_token = f"[{parsed.hostname}]" if ":" in parsed.hostname else parsed.hostname
+    return f"{host_token}:{parsed.port}"

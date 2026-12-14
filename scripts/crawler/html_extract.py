@@ -9,6 +9,16 @@ from urllib.parse import urljoin
 
 _LINK_HEADER_PART_RE = re.compile(r"<([^>]+)>\s*((?:;\s*[^,]+)*)")
 _LINK_PARAM_RE = re.compile(r';\s*([A-Za-z0-9_-]+)\s*=\s*(?:"([^"]*)"|([^\s;]+))')
+_WORD_RE = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*", re.UNICODE)
+_BLOCK_BREAK_TAGS: frozenset[str] = frozenset(
+    {
+        "address", "article", "aside", "blockquote", "br", "dd", "details", "dialog",
+        "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form",
+        "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "li", "main", "nav",
+        "ol", "p", "pre", "section", "summary", "table", "tbody", "td", "tfoot",
+        "th", "thead", "tr", "ul",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -63,6 +73,7 @@ class ExtractedHTML:
     render_blocking_scripts: list[str] = field(default_factory=list)
     render_blocking_stylesheets: list[str] = field(default_factory=list)
     visible_text_sample: str = ""
+    visible_text_word_count: int = 0
 
 
 class _SEOHTMLParser(HTMLParser):
@@ -81,8 +92,12 @@ class _SEOHTMLParser(HTMLParser):
         self._in_jsonld = False
         self._jsonld_buf: list[str] = []
         self._in_ignored_text = False
+        self._ignored_depth = 0
+        self._hidden_depth = 0
         self._text_chunks: list[str] = []
         self._text_len = 0
+        self._word_count = 0
+        self._prev_ended_in_word = False
         self._microdata_stack: list[tuple[int, ExtractedMicrodataItem]] = []
         self._tag_depth = 0
         self._active_itemprop: tuple[int, str, list[str]] | None = None
@@ -91,6 +106,13 @@ class _SEOHTMLParser(HTMLParser):
         self._tag_depth += 1
         t = tag.lower()
         attr_map = {k.lower(): (v if v is not None else "") for k, v in attrs}
+
+        if t in _BLOCK_BREAK_TAGS:
+            self._prev_ended_in_word = False
+        if "hidden" in attr_map or attr_map.get("aria-hidden", "").strip().lower() == "true":
+            if self._hidden_depth == 0:
+                self._hidden_depth = self._tag_depth
+            self._prev_ended_in_word = False
 
         if t == "head":
             self._in_head = True
@@ -148,8 +170,11 @@ class _SEOHTMLParser(HTMLParser):
                     and stype != "module"
                 ):
                     self.result.render_blocking_scripts.append(src)
-        elif t in ("style", "noscript"):
+        elif t in ("style", "noscript", "template"):
             self._in_ignored_text = True
+            if self._ignored_depth == 0:
+                self._ignored_depth = self._tag_depth
+            self._prev_ended_in_word = False
 
         # Basic Microdata extraction (itemscope / itemtype / itemprop)
         if "itemscope" in attr_map:
@@ -215,8 +240,21 @@ class _SEOHTMLParser(HTMLParser):
                 self.result.json_ld_blocks.append("".join(self._jsonld_buf).strip())
                 self._jsonld_buf = []
             self._in_ignored_text = False
-        elif t in ("style", "noscript"):
-            self._in_ignored_text = False
+            self._ignored_depth = 0
+            self._prev_ended_in_word = False
+        elif t in ("style", "noscript", "template"):
+            if self._ignored_depth and self._tag_depth <= self._ignored_depth:
+                self._in_ignored_text = False
+                self._ignored_depth = 0
+            elif not self._ignored_depth:
+                self._in_ignored_text = False
+            self._prev_ended_in_word = False
+
+        if t in _BLOCK_BREAK_TAGS:
+            self._prev_ended_in_word = False
+        if self._hidden_depth and self._tag_depth <= self._hidden_depth:
+            self._hidden_depth = 0
+            self._prev_ended_in_word = False
 
         if self._active_itemprop is not None and self._tag_depth <= self._active_itemprop[0]:
             _, prop_name, buf = self._active_itemprop
@@ -241,11 +279,25 @@ class _SEOHTMLParser(HTMLParser):
             self._jsonld_buf.append(data)
         if self._active_itemprop is not None:
             self._active_itemprop[2].append(data)
-        if not self._in_head and not self._in_ignored_text and not self._in_jsonld and self._text_len < 4000:
-            cleaned = " ".join(data.split())
-            if cleaned:
-                self._text_chunks.append(cleaned)
-                self._text_len += len(cleaned) + 1
+        if not self._in_head and not self._in_ignored_text and not self._in_jsonld and not self._hidden_depth:
+            # Streaming O(1)-memory full-page visible word count across all text nodes
+            tokens = _WORD_RE.findall(data)
+            if tokens:
+                starts_word = bool(data) and (data[0].isalnum())
+                ends_word = bool(data) and (data[-1].isalnum())
+                if self._prev_ended_in_word and starts_word:
+                    self._word_count += len(tokens) - 1
+                else:
+                    self._word_count += len(tokens)
+                self._prev_ended_in_word = ends_word
+            elif data.strip() or any(ch.isspace() for ch in data):
+                self._prev_ended_in_word = False
+
+            if self._text_len < 4000:
+                cleaned = " ".join(data.split())
+                if cleaned:
+                    self._text_chunks.append(cleaned)
+                    self._text_len += len(cleaned) + 1
 
     def _handle_meta(self, attr_map: dict[str, str]) -> None:
         name = attr_map.get("name", "").strip().lower()
@@ -292,6 +344,7 @@ def extract_html_signals(html: str | bytes, *, base_url: str) -> ExtractedHTML:
     parser.feed(text)
     parser.close()
     parser.result.visible_text_sample = " ".join(parser._text_chunks)[:4000]
+    parser.result.visible_text_word_count = parser._word_count
     return parser.result
 
 

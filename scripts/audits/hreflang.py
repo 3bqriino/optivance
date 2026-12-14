@@ -6,6 +6,8 @@ import datetime as _dt
 import re
 from typing import Any
 
+from urllib.parse import urlsplit
+
 from scripts.core.contracts import SCHEMA_VERSION
 from scripts.core.errors import URLValidationError
 from scripts.core.redaction import redact_url
@@ -293,5 +295,89 @@ def audit_hreflang(crawl: CrawlResult) -> list[dict[str, Any]]:
                     "suppression_reason": None,
                 }
             )
+
+    # 5. F1 — Detect credible multilingual alternate page groups lacking reciprocal hreflang
+    _LOCALE_SEG_RE = re.compile(r"^[a-z]{2}(?:-[a-z]{2})?$", re.I)
+    path_groups: dict[str, list[tuple[str, str]]] = {}  # stripped_path -> [(primary_lang, url)]
+    lang_pages: dict[str, list[str]] = {}
+    for url, page in sorted(crawl.pages.items()):
+        if page.http_status != 200 or page.extracted is None:
+            continue
+        raw_lang = (page.extracted.html_lang or "").strip()
+        if not raw_lang or not is_valid_hreflang_code(raw_lang):
+            continue
+        primary_lang = raw_lang.split("-", 1)[0].lower()
+        lang_pages.setdefault(primary_lang, []).append(url)
+
+        parsed_path = urlsplit(url).path or "/"
+        segs = [s for s in parsed_path.split("/") if s]
+        if segs and _LOCALE_SEG_RE.match(segs[0]) and segs[0].split("-", 1)[0].lower() == primary_lang:
+            remainder = "/" + "/".join(segs[1:])
+            path_groups.setdefault(remainder, []).append((primary_lang, url))
+
+    if len(lang_pages) >= 2:
+        for remainder, members in sorted(path_groups.items()):
+            distinct_langs = sorted({lang for lang, _ in members})
+            if len(distinct_langs) < 2:
+                continue
+            member_urls = [u for _, u in members]
+            # Check if members already have mutual hreflang links between each other
+            all_reciprocal = True
+            for u in member_urls:
+                u_targets = targets_by_url.get(u, set())
+                for other in member_urls:
+                    if other != u and other not in u_targets:
+                        all_reciprocal = False
+                        break
+                if not all_reciprocal:
+                    break
+            if not all_reciprocal:
+                seq += 1
+                findings.append(
+                    {
+                        "schema_version": SCHEMA_VERSION,
+                        "finding_id": f"OPT-HREF-{seq:04d}",
+                        "category": "international",
+                        "affected_url": redact_url(member_urls[0]),
+                        "affected_url_count": len(member_urls),
+                        "finding_title": "Multilingual alternate pages detected without reciprocal hreflang annotations",
+                        "description": (
+                            f"Detected {len(member_urls)} alternate-language page(s) sharing locale-stripped "
+                            f"path '{remainder}' across languages {distinct_langs}, without reciprocal hreflang "
+                            "declarations linking the localized versions."
+                        ),
+                        "evidence": {
+                            "summary": (
+                                f"Locale-prefixed alternate pages for '{remainder}' ({', '.join(distinct_langs)}) "
+                                "lack reciprocal hreflang annotations."
+                            ),
+                            "measured_values": {
+                                "normalized_group_path": remainder,
+                                "languages": distinct_langs,
+                                "alternate_urls": [redact_url(u) for u in member_urls],
+                            },
+                            "limitations": [
+                                "Detected from bounded crawl of locale-prefixed paths and declared html[lang]; "
+                                "verify whether pages are true translations or region-specific content."
+                            ],
+                        },
+                        "evidence_source": "direct_http",
+                        "rule_provenance": "official_requirement",
+                        "source_reference_url": _HREFLANG_REF,
+                        "observed_at": now_iso,
+                        "severity": "Medium",
+                        "confidence": "Medium",
+                        "impact": "Medium",
+                        "effort": "Low",
+                        "risk": "Low",
+                        "recommendation": (
+                            "Add reciprocal rel='alternate' hreflang annotations (including self-referencing "
+                            "and optional x-default entries) across localized alternate pages."
+                        ),
+                        "verification_method": "Crawl localized alternates and confirm reciprocal hreflang links.",
+                        "status": "open",
+                        "suppression_reason": None,
+                    }
+                )
 
     return findings

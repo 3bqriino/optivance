@@ -12,7 +12,10 @@
     {"category": "on_page", "title_contains": "meta description", "severity_in": ["Low", "Medium"]},
     {"category": "on_page", "title_contains": "<h1>", "severity_in": ["Low", "Medium"]}
   ],
-  "allowed_findings": [],
+  "allowed_findings": [
+    {"category": "crawlability", "title_contains": "no xml sitemap", "severity_in": ["Informational"], "rationale": "F11 synthetic fixture omits sitemap.xml (OPT-04)."},
+    {"category": "indexability", "title_contains": "missing self-referencing canonical", "severity_in": ["Informational"], "rationale": "F11 missing-metadata page intentionally omits rel=canonical (F2)."}
+  ],
   "expected_behavior": "Detect missing title, missing meta description, missing viewport, missing lang attribute, and missing H1.",
   "routes": {
     "/robots.txt": {

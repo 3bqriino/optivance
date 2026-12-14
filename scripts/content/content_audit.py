@@ -50,6 +50,7 @@ class ContentInventoryItem:
             "indexability": self.indexability,
             "crawlability": self.crawlability,
             "word_count_estimate": self.word_count_estimate,
+            "visible_text_word_count": self.word_count_estimate,
             "h2_count": self.h2_count,
             "has_structured_data": self.has_structured_data,
             "lastmod_observed": self.lastmod_observed,
@@ -76,7 +77,7 @@ def build_content_inventory(
         main_topic = h1_text or title or url
         intent_res = classify_search_intent(main_topic)
         lang = ext.html_lang or detect_query_language(ext.visible_text_sample or title)
-        words = len([w for w in ext.visible_text_sample.split() if w])
+        words = ext.visible_text_word_count
         h2_count = sum(1 for h in ext.headings if h.level == 2 and h.text.strip())
         has_sd = bool(ext.json_ld_blocks or ext.microdata_items)
 

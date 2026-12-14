@@ -8,7 +8,9 @@
   "expected_findings": [
     {"category": "structured_data", "title_contains": "json-ld", "severity_in": ["High", "Medium", "Low"]}
   ],
-  "allowed_findings": [],
+  "allowed_findings": [
+    {"category": "crawlability", "title_contains": "no xml sitemap", "severity_in": ["Informational"], "rationale": "F12 synthetic fixture omits sitemap.xml (OPT-04)."}
+  ],
   "expected_behavior": "Detect invalid JSON-LD syntax and deprecated HowTo structured data type.",
   "routes": {
     "/robots.txt": {

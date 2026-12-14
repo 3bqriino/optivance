@@ -1,10 +1,10 @@
 ---
 name: optivance
-description: Open-source SEO, GEO, AEO & Organic Growth Intelligence for AI agents (v1.0.0-rc.1). Zero-dependency Tier 1 Python 3.11+ core covering Security, Technical SEO, Search/Content/GEO, Organic Growth, Optional Providers, Drift Monitoring, Reporting, and F01-F16 Benchmarks.
+description: Open-source SEO, GEO, AEO & Organic Growth Intelligence for AI agents (v1.0.0-rc.2). Zero-dependency Tier 1 Python 3.11+ core covering Security, Technical SEO, Search/Content/GEO, Organic Growth, Optional Providers, Drift Monitoring, Reporting, and F01-F16 Benchmarks.
 license: MIT
 compatibility: Requires Python 3.11+ standard library for Tier 1 technical SEO, search, content, GEO/AEO, organic growth, monitoring, reporting, and local benchmarking workflows.
 metadata:
-  version: "1.0.0-rc.1"
+  version: "1.0.0-rc.2"
   status: release-candidate
   architecture_version: "1.2"
 ---
@@ -23,6 +23,6 @@ Optivance runs in **Discovery Mode (read-only)** by default using zero mandatory
 - **Tier 1 CLI (`optivance/__main__.py`):** `audit`, `keywords`, `topics`, `competitors`, `content`, `geo`, `opportunities`, `growth`, `providers`, `import csv`, `monitor`, `report render`, `benchmark`, `eval routing`, and `compat validate`.
 - **Official Rule References:** [Technical Rules](references/technical/RULES_REFERENCE.md) & [Search/Content/GEO Rules](references/search_content/RULES_REFERENCE.md).
 
-## Release Candidate Scope (`v1.0.0-rc.1`)
+## Release Candidate Scope (`v1.0.0-rc.2`)
 
 All five engines and 26 architectural modules are implemented and verified locally for Tier 1 stdlib execution. Public GitHub publishing, visual branding finalization, live third-party OAuth host testing, and controlled CMS execution plugins remain outside this release candidate.

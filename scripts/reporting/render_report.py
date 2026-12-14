@@ -58,6 +58,20 @@ def render_markdown_unified_report(payload: dict[str, Any]) -> str:
         for a in drift["alerts"]:
             lines.append(f"- **[{a.get('level')}]** `{a.get('category')}` ({a.get('target')}): {a.get('summary')}")
 
+    cs = safe.get("content_signals_summary")
+    if isinstance(cs, dict):
+        dc = cs.get("date_context") or {}
+        sd = cs.get("structured_data") or {}
+        lines.extend(
+            [
+                "",
+                "## Date Context & Structured Data Signals",
+                "",
+                f"- **Explicit Date Context:** `{dc.get('pages_with_explicit_date_context', 0)}` / `{dc.get('pages_evaluated', 0)}` pages ({dc.get('note', '')})",
+                f"- **Structured Data Presence:** `{sd.get('pages_with_structured_data', 0)}` / `{sd.get('pages_evaluated', 0)}` pages (Valid JSON-LD: `{sd.get('valid_jsonld_entities', 0)}`, Invalid: `{sd.get('invalid_jsonld_entities', 0)}`)",
+            ]
+        )
+
     if providers:
         lines.extend(["", "## Provider Coverage", ""])
         if isinstance(providers, dict):
@@ -116,6 +130,20 @@ def render_standalone_html_report(payload: dict[str, Any]) -> str:
     )
     alerts_html = f"<ul>{alert_items}</ul>" if alert_items else "<p>No drift alerts.</p>"
     lim_html = "".join(f"<li>{esc(item)}</li>" for item in limitations)
+    cs_html = ""
+    cs = safe.get("content_signals_summary")
+    if isinstance(cs, dict):
+        dc = cs.get("date_context") or {}
+        sd = cs.get("structured_data") or {}
+        cs_html = (
+            "  <h2>Date Context &amp; Structured Data Signals</h2>\n  <ul>"
+            f"<li><strong>Explicit Date Context:</strong> {esc(dc.get('pages_with_explicit_date_context', 0))}/"
+            f"{esc(dc.get('pages_evaluated', 0))} pages &mdash; {esc(dc.get('note', ''))}</li>"
+            f"<li><strong>Structured Data Presence:</strong> {esc(sd.get('pages_with_structured_data', 0))}/"
+            f"{esc(sd.get('pages_evaluated', 0))} pages (Valid JSON-LD: {esc(sd.get('valid_jsonld_entities', 0))}, "
+            f"Invalid: {esc(sd.get('invalid_jsonld_entities', 0))}) &mdash; {esc(sd.get('note', ''))}</li>"
+            "</ul>\n"
+        )
 
     return (
         "<!doctype html>\n"
@@ -138,6 +166,7 @@ def render_standalone_html_report(payload: dict[str, Any]) -> str:
         f"  <p><strong>Target:</strong> <code>{site}</code> | <strong>Findings:</strong> {len(findings)} | <strong>Drift Alerts:</strong> {len(drift_alerts)}</p>\n"
         f"  <h2>Findings</h2>\n  {findings_html}\n"
         f"  <h2>Monitoring &amp; Drift Alerts</h2>\n  {alerts_html}\n"
+        f"{cs_html}"
         f"  <h2>Known Limitations</h2>\n  <ul>{lim_html}</ul>\n"
         "</body>\n"
         "</html>\n"

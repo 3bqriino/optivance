@@ -16,7 +16,7 @@
   <a href="README.md">English</a> | <strong>العربية</strong>
 </p>
 
-> **حالة الإصدار:** **`v1.0.0-rc.1` (مرشح الإصدار الأول)**  
+> **حالة الإصدار:** **`v1.0.0-rc.2` (مرشح الإصدار الثاني)**  
 > **الرخصة:** MIT (تطوير Clean-Room أصلي بالكامل) | **بيئة التشغيل:** Python 3.11+ | **المكتبات الخارجية الإجبارية:** `0` (`dependencies = []`)
 
 ---
@@ -102,9 +102,18 @@ pip install -e ".[dev]"
 </div>
 
 ```bash
-# فحص Technical SEO (تشغيل تجريبي أو زحف محدود)
+# التحقق من الإصدار وفحص Technical SEO (تشغيل تجريبي أو زحف محدود)
+python -m optivance --version
 python -m optivance audit https://example.com --dry-run
 python -m optivance audit https://example.com --max-pages 50 --format markdown
+
+# الفحص المحلي الآمن (يسمح فقط بالعنوان والمنفذ المحددين للبذرة الأولى بدون فتح الشبكة الداخلية)
+python -m optivance audit http://127.0.0.1:8080/ --allow-local-targets --format json
+
+# تدقيق المحتوى (إحصاء كلمات الصفحة الكاملة) وتحليل GEO/AEO وتقرير الفرص الموحد
+python -m optivance content audit https://example.com --max-pages 20
+python -m optivance geo analyze https://example.com --max-pages 20
+python -m optivance opportunities report https://example.com --max-pages 20
 
 # تحليل وعنقدة الكلمات المفتاحية من CSV أو JSON
 python -m optivance keywords analyze keywords.csv --format markdown

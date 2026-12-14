@@ -23,7 +23,7 @@ from scripts.core.redaction import redact_url
 from scripts.crawler.crawl_site import CrawlResult
 from scripts.discovery.robots_parser import RobotsTxtParser
 
-GEO_SCORE_VERSION = "1.0.0"
+GEO_SCORE_VERSION = "1.1.0"
 
 ALLOWED_CITATION_SOURCES: frozenset[str] = frozenset(
     {"manual_observation", "user_export", "authorized_provider"}
@@ -140,23 +140,32 @@ def import_ai_citations(raw_input: str | Path | dict[str, Any] | list[dict[str, 
 @dataclass(frozen=True)
 class GEOReadinessReport:
     score_version: str
-    heuristic_readiness_score: float  # 0..100 decomposable Optivance readiness heuristic only
-    score_components: dict[str, float]
+    heuristic_readiness_score: float  # 0..100 normalized against evaluated_max_points
+    score_components: dict[str, float | None]
+    evaluated_max_points: float
+    raw_points_earned: float
+    not_evaluated_components: tuple[str, ...]
+    score_denominator_note: str
     ai_citation_visibility_status: str  # "not_observed" | "observed"
     citation_observations: tuple[AICitationObservation, ...]
     page_readiness: tuple[AnswerReadinessResult, ...]
     entity_consistency: EntityConsistencyReport
     crawler_policy: AICrawlerPolicyReport | None
     disclaimer: str = (
-        "Decomposable internal Optivance GEO/AEO readiness heuristic (v1.0.0) based on observable "
-        "page structure, entity consistency, and crawler access. NOT a Google or AI-platform score, "
-        "and does NOT guarantee inclusion or citation in AI answers."
+        "Decomposable internal Optivance GEO/AEO readiness heuristic (v1.1.0) based on observable "
+        "page structure, entity consistency, and crawler access. Unevaluated components are excluded "
+        "from both numerator and denominator. NOT a Google or AI-platform score, and does NOT guarantee "
+        "inclusion or citation in AI answers."
     )
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "score_version": self.score_version,
             "heuristic_readiness_score": self.heuristic_readiness_score,
+            "raw_points_earned": self.raw_points_earned,
+            "evaluated_max_points": self.evaluated_max_points,
+            "not_evaluated_components": list(self.not_evaluated_components),
+            "score_denominator_note": self.score_denominator_note,
             "score_components": dict(self.score_components),
             "ai_citation_visibility_status": self.ai_citation_visibility_status,
             "citation_observations": [c.to_dict() for c in self.citation_observations],
@@ -187,23 +196,37 @@ def analyze_geo_readiness(
         r_parser = next(iter(crawl.robots_results.values())).parser
     crawler_policy = analyze_ai_crawler_policy(r_parser) if r_parser is not None else None
 
-    # Public, decomposable heuristic readiness formula (max 100):
+    # Public, decomposable heuristic readiness formula (dynamic denominator per OPT-06):
     # - Answer structure & accessibility (60 pts): average (signals_met / signals_total) * 60
-    # - Entity consistency (20 pts): 20 if consistent and >=1 org/brand observed, 10 if none observed, 0 if inconsistent
-    # - AI search/retrieval crawler accessibility (20 pts): fraction of search + ai_search_retrieval crawlers allowed * 20
+    # - Entity consistency (20 pts): 20 if consistent, 0 if inconsistent, excluded (not_evaluated) if insufficient_entities
+    # - AI search/retrieval crawler accessibility (20 pts): fraction of retrieval crawlers allowed * 20 (excluded if no robots)
+    evaluated_max = 0.0
+    raw_earned = 0.0
+    not_evaluated: list[str] = []
+
+    structure_pts: float | None
     if readiness_list:
         avg_ratio = sum(r.readiness_signals_met / r.readiness_signals_total for r in readiness_list) / len(readiness_list)
         structure_pts = round(avg_ratio * 60.0, 2)
+        evaluated_max += 60.0
+        raw_earned += structure_pts
     else:
-        structure_pts = 0.0
+        structure_pts = None
+        not_evaluated.append("answer_structure_and_accessibility")
 
-    if not entity_report.consistent:
-        entity_pts = 0.0
-    elif entity_report.observed_organization_names or entity_report.observed_brand_names:
+    entity_pts: float | None
+    if entity_report.status == "not_evaluated":
+        entity_pts = None
+        not_evaluated.append("entity_consistency")
+    elif entity_report.consistent is True:
         entity_pts = 20.0
+        evaluated_max += 20.0
+        raw_earned += 20.0
     else:
-        entity_pts = 10.0
+        entity_pts = 0.0
+        evaluated_max += 20.0
 
+    crawler_pts: float | None
     if crawler_policy is not None:
         retrieval_bots = [
             e
@@ -214,10 +237,22 @@ def analyze_geo_readiness(
             sum(1 for e in retrieval_bots if e.root_allowed) / len(retrieval_bots) if retrieval_bots else 0.0
         )
         crawler_pts = round(allowed_ratio * 20.0, 2)
+        evaluated_max += 20.0
+        raw_earned += crawler_pts
     else:
-        crawler_pts = 0.0
+        crawler_pts = None
+        not_evaluated.append("retrieval_crawler_access")
 
-    total_score = round(structure_pts + entity_pts + crawler_pts, 2)
+    raw_earned = round(raw_earned, 2)
+    total_score = round((raw_earned / evaluated_max) * 100.0, 2) if evaluated_max > 0 else 0.0
+    denom_note = (
+        f"Computed from {raw_earned}/{evaluated_max:.0f} evaluated points (normalized to 0-100)."
+        if not not_evaluated
+        else (
+            f"Computed from {raw_earned}/{evaluated_max:.0f} evaluated points (normalized to 0-100); "
+            f"excluded not_evaluated component(s): {', '.join(not_evaluated)}."
+        )
+    )
     cites = tuple(citation_observations or ())
 
     return GEOReadinessReport(
@@ -228,6 +263,10 @@ def analyze_geo_readiness(
             "entity_consistency_max_20": entity_pts,
             "retrieval_crawler_access_max_20": crawler_pts,
         },
+        evaluated_max_points=evaluated_max,
+        raw_points_earned=raw_earned,
+        not_evaluated_components=tuple(not_evaluated),
+        score_denominator_note=denom_note,
         ai_citation_visibility_status="observed" if cites else "not_observed",
         citation_observations=cites,
         page_readiness=tuple(readiness_list),

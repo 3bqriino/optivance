@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "optivance"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "Open-source SEO, GEO, AEO & Organic Growth Intelligence for AI agents."
 readme = "README.md"
 license = { text = "MIT" }

@@ -16,6 +16,12 @@
       "title_contains": "width and/or height",
       "severity_in": ["Low", "Medium"],
       "rationale": "The test <img src='/banner.png'> omits both alt and explicit width/height attributes."
+    },
+    {
+      "category": "crawlability",
+      "title_contains": "no xml sitemap",
+      "severity_in": ["Informational"],
+      "rationale": "F10 synthetic fixture omits sitemap.xml (OPT-04)."
     }
   ],
   "expected_behavior": "Detect broken internal link returning HTTP 404 and image element missing alt attribute.",

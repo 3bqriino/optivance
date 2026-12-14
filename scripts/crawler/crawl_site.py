@@ -126,6 +126,8 @@ class CrawlResult:
     sitemap_hreflangs: dict[str, list[tuple[str, str]]]
     stopped_reason: str
     warnings: list[str] = field(default_factory=list)
+    seed_policy_blocked: bool = False
+    seed_block_reason: str | None = None
 
 
 def _has_noindex(directives: list[str]) -> bool:
@@ -260,6 +262,8 @@ def crawl_site(
     warnings: list[str] = []
     fetched_count = 0
     stopped_reason = "queue_exhausted"
+    seed_policy_blocked = False
+    seed_block_reason: str | None = None
 
     while queue:
         if fetched_count >= cfg.max_pages:
@@ -287,6 +291,20 @@ def crawl_site(
             robots_allowed = ev.allowed
             robots_reason = ev.reason
             if not ev.allowed:
+                # Surface policy-blocked robots retrieval clearly (OPT-05)
+                r_meta = r_parser.to_metadata()
+                r_status = str(r_meta.get("fetch_status", ""))
+                is_policy_block = any(
+                    tok in r_status.lower() or tok in robots_reason.lower()
+                    for tok in ("ssrf", "non_public_ip", "metadata", "policy", "validation")
+                )
+                if current_url == norm_seed and is_policy_block:
+                    seed_policy_blocked = True
+                    seed_block_reason = r_status or robots_reason or "policy_blocked"
+                    warnings.append(
+                        f"Seed URL blocked by SSRF/safety policy during robots.txt check ({seed_block_reason}). "
+                        "Use --allow-local-targets (or OPTIVANCE_LOCAL_TARGETS) for controlled local testing."
+                    )
                 # ADR-004: blocked_by_robots or unreachable -> indexability MUST be "unknown"
                 pages[current_url] = CrawledPage(
                     url=current_url,
@@ -298,6 +316,7 @@ def crawl_site(
                     indexability="unknown",
                     robots_txt_allowed=False if ev.crawlability == "blocked_by_robots" else None,
                     robots_reason=robots_reason,
+                    error_reason=seed_block_reason if is_policy_block else None,
                     observed_at=now_iso,
                 )
                 continue
@@ -325,7 +344,18 @@ def crawl_site(
             break
         except (URLValidationError, HttpClientError) as exc:
             reason = getattr(exc, "reason", exc.error_code)
-            crawl_state = "error" if isinstance(exc, URLValidationError) else "unreachable"
+            is_policy = isinstance(exc, URLValidationError)
+            crawl_state = "error" if is_policy else "unreachable"
+            if current_url == norm_seed:
+                if is_policy:
+                    seed_policy_blocked = True
+                    seed_block_reason = str(reason)
+                    warnings.append(
+                        f"Seed URL blocked by safety policy ({reason}). "
+                        "Use --allow-local-targets for controlled local testing."
+                    )
+                else:
+                    warnings.append(f"Seed URL fetch failed ({reason}).")
             pages[current_url] = CrawledPage(
                 url=current_url,
                 final_url=current_url,
@@ -524,4 +554,6 @@ def crawl_site(
         sitemap_hreflangs=dict(sitemap_hreflangs or {}),
         stopped_reason=stopped_reason,
         warnings=warnings,
+        seed_policy_blocked=seed_policy_blocked,
+        seed_block_reason=seed_block_reason,
     )

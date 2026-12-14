@@ -10,7 +10,9 @@
     {"category": "international", "title_contains": "reciprocal hreflang", "severity_in": ["Medium", "High"]},
     {"category": "international", "title_contains": "self-referencing hreflang", "severity_in": ["Medium", "Low"]}
   ],
-  "allowed_findings": [],
+  "allowed_findings": [
+    {"category": "crawlability", "title_contains": "no xml sitemap", "severity_in": ["Informational"], "rationale": "F05 synthetic fixture omits sitemap.xml (OPT-04)."}
+  ],
   "expected_behavior": "Detect invalid hreflang language-region tags and missing reciprocal return links between /en and /ar.",
   "routes": {
     "/robots.txt": {

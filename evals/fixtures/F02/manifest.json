@@ -9,7 +9,9 @@
     {"category": "on_page", "title_contains": "duplicate <title>", "severity_in": ["Medium", "High"]},
     {"category": "on_page", "title_contains": "duplicate meta description", "severity_in": ["Low", "Medium"]}
   ],
-  "allowed_findings": [],
+  "allowed_findings": [
+    {"category": "crawlability", "title_contains": "no xml sitemap", "severity_in": ["Informational"], "rationale": "F02 synthetic fixture omits sitemap.xml (OPT-04)."}
+  ],
   "expected_behavior": "Detect duplicate title tags and duplicate meta descriptions across WordPress-style category, tag, and date archive pages.",
   "routes": {
     "/robots.txt": {
