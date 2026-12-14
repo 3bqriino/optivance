@@ -1,9 +1,17 @@
 <p align="center">
-  <img src="assets/github/logo-wordmark.svg" alt="OPTIVANCE — Open-source SEO, GEO, AEO & Organic Growth Intelligence" width="460" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/github/logo-wordmark-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/github/logo-wordmark.svg" />
+    <img src="assets/github/logo-wordmark.svg" alt="OPTIVANCE — Open-source SEO, GEO, AEO & Organic Growth Intelligence" width="460" />
+  </picture>
 </p>
 
 <p align="center">
   <strong>Open-source SEO, GEO, AEO &amp; Organic Growth Intelligence for AI agents.</strong>
+</p>
+
+<p align="center">
+  <strong>English</strong> | <a href="README.ar.md">العربية</a>
 </p>
 
 > **Release Status:** **`v1.0.0-rc.1` (Release Candidate)**  
