@@ -195,6 +195,6 @@ python -m optivance compat validate
 ## الشكر والتقدير (Acknowledgments & Credits)
 
 مشروع **OPTIVANCE** من فكرة وتصميم وإدارة [@3bqriino](https://github.com/3bqriino).  
-تم تطوير الكود ومراجعة الأمان والتوثيق والاختبارات بالتعاون مع مساعدَي الهندسة بالذكاء الاصطناعي **Google Antigravity** و **Claude**.
+تم تطوير الكود ومراجعة الأمان والتوثيق والاختبارات بالتعاون مع مساعدَي الهندسة بالذكاء الاصطناعي **[Google Antigravity](https://github.com/google-antigravity)** و **Claude**.
 
 </div>

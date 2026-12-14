@@ -207,4 +207,4 @@ Optivance transparently discloses its boundaries in [docs/limitations.md](docs/l
 ## Acknowledgments & Credits
 
 **OPTIVANCE** is conceived, architected, and maintained by [@3bqriino](https://github.com/3bqriino).  
-Engineering, security auditing, documentation, and verification workflows were developed in collaboration with AI engineering assistants **Google Antigravity** and **Claude**.
+Engineering, security auditing, documentation, and verification workflows were developed in collaboration with AI engineering assistants **[Google Antigravity](https://github.com/google-antigravity)** and **Claude**.
