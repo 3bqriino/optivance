@@ -1,0 +1,614 @@
+"""Tier 1 zero-dependency CLI entrypoint (`python -m optivance <command> ...`)."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+from typing import Any
+
+from scripts.ai_visibility.geo_analysis import analyze_geo_readiness, import_ai_citations
+from scripts.content.content_audit import audit_content
+from scripts.content.content_briefs import generate_content_brief
+from scripts.content.topic_clustering import build_topic_clusters
+from scripts.core.budgets import BudgetConfig, ExecutionBudget
+from scripts.core.errors import OptivanceError, emit_error
+from scripts.core.http_client import DEFAULT_USER_AGENT, SafeHTTPClient
+from scripts.core.serialization import dumps_deterministic
+from scripts.crawler.crawl_site import CrawlConfig, crawl_site
+from scripts.growth.distribution import REPURPOSE_FORMATS, repurpose_content
+from scripts.growth.experiments import GrowthExperiment
+from scripts.growth.link_pr import discover_link_opportunities, generate_pr_angles
+from scripts.growth.sxo_cro import assess_sxo_and_cro
+from scripts.reporting.opportunity_model import build_unified_opportunities
+from scripts.reporting.technical_audit import render_markdown_report, run_technical_audit
+from scripts.search.competitor_analysis import (
+    analyze_competitor_gaps,
+    crawl_competitor_public_content,
+)
+from scripts.search.keyword_research import (
+    KeywordRecord,
+    analyze_keywords,
+    import_keywords_from_csv,
+    import_keywords_from_json,
+)
+
+
+def _load_keywords_file(path_str: str) -> list[KeywordRecord]:
+    p = Path(path_str)
+    if p.suffix.lower() == ".json":
+        return import_keywords_from_json(p)
+    return import_keywords_from_csv(p)
+
+
+def _write_output(rendered: str, output_path: str | None) -> None:
+    if output_path:
+        Path(output_path).write_text(rendered, encoding="utf-8")
+    else:
+        sys.stdout.write(rendered)
+        sys.stdout.flush()
+
+
+def _make_client(*, max_requests: int, max_seconds: float, allow_local_targets: bool) -> SafeHTTPClient:
+    budget = ExecutionBudget(
+        BudgetConfig(
+            max_requests=max_requests,
+            max_requests_per_host=max_requests,
+            max_execution_seconds=max_seconds,
+        )
+    )
+    return SafeHTTPClient(
+        user_agent=DEFAULT_USER_AGENT,
+        budget=budget,
+        allow_local_targets=allow_local_targets,
+    )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="optivance",
+        description="Optivance Tier 1 Technical SEO, Search, Content & AI Visibility CLI (zero mandatory dependencies).",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    # 1. Technical SEO Audit (Phase 4)
+    audit_p = sub.add_parser("audit", help="Run a read-only, bounded Tier 1 technical SEO audit.")
+    audit_p.add_argument("url", help="Target seed URL (http:// or https://).")
+    audit_p.add_argument("--max-pages", type=int, default=50)
+    audit_p.add_argument("--max-depth", type=int, default=3)
+    audit_p.add_argument("--max-requests", type=int, default=100)
+    audit_p.add_argument("--max-seconds", type=float, default=120.0)
+    audit_p.add_argument("--scope", choices=("same_origin", "same_host"), default="same_origin")
+    audit_p.add_argument("--format", choices=("json", "markdown"), default="markdown")
+    audit_p.add_argument("--sitemap", action="append", default=[])
+    audit_p.add_argument("--user-agent", default=DEFAULT_USER_AGENT)
+    audit_p.add_argument("--allow-local-targets", action="store_true")
+    audit_p.add_argument("--dry-run", action="store_true")
+    audit_p.add_argument("--output", type=str, default=None)
+
+    # 2. Keywords (Phase 5)
+    kw_p = sub.add_parser("keywords", help="Keyword normalization, intent classification, and opportunity analysis.")
+    kw_sub = kw_p.add_subparsers(dest="kw_action", required=True)
+    kw_an = kw_sub.add_parser("analyze", help="Analyze a CSV or JSON keyword file.")
+    kw_an.add_argument("input_file", help="Path to CSV or JSON keyword file.")
+    kw_an.add_argument("--format", choices=("json", "markdown"), default="json")
+    kw_an.add_argument("--output", type=str, default=None)
+
+    # 3. Topics (Phase 5)
+    top_p = sub.add_parser("topics", help="Deterministic topic clustering.")
+    top_sub = top_p.add_subparsers(dest="topic_action", required=True)
+    top_cl = top_sub.add_parser("cluster", help="Cluster keywords from a CSV or JSON file.")
+    top_cl.add_argument("--input", required=True, help="Path to CSV or JSON keyword file.")
+    top_cl.add_argument("--output", type=str, default=None)
+
+    # 4. Competitors (Phase 5)
+    comp_p = sub.add_parser("competitors", help="Bounded public competitor content gap analysis.")
+    comp_sub = comp_p.add_subparsers(dest="comp_action", required=True)
+    comp_an = comp_sub.add_parser("analyze", help="Compare public topics between target and competitor URLs.")
+    comp_an.add_argument("--domain", required=True, help="Target website URL.")
+    comp_an.add_argument("--competitor", action="append", required=True, help="Competitor URL (repeatable).")
+    comp_an.add_argument("--max-pages", type=int, default=15)
+    comp_an.add_argument("--allow-local-targets", action="store_true")
+    comp_an.add_argument("--output", type=str, default=None)
+
+    # 5. Content (Phase 5)
+    cnt_p = sub.add_parser("content", help="Content auditing and structured brief generation.")
+    cnt_sub = cnt_p.add_subparsers(dest="content_action", required=True)
+    cnt_aud = cnt_sub.add_parser("audit", help="Run a content audit on a website URL.")
+    cnt_aud.add_argument("url", help="Target website URL.")
+    cnt_aud.add_argument("--max-pages", type=int, default=25)
+    cnt_aud.add_argument("--allow-local-targets", action="store_true")
+    cnt_aud.add_argument("--output", type=str, default=None)
+
+    cnt_br = cnt_sub.add_parser("brief", help="Generate a structured, original content brief.")
+    cnt_br.add_argument("--topic", required=True, help="Target topic or primary keyword.")
+    cnt_br.add_argument("--audience", default=None, help="Optional target audience description.")
+    cnt_br.add_argument("--format", choices=("json", "markdown"), default="json")
+    cnt_br.add_argument("--output", type=str, default=None)
+
+    # 6. GEO / AI Visibility (Phase 5)
+    geo_p = sub.add_parser("geo", help="GEO/AEO readiness and external AI citation observation tools.")
+    geo_sub = geo_p.add_subparsers(dest="geo_action", required=True)
+    geo_an = geo_sub.add_parser("analyze", help="Analyze GEO/AEO readiness on a website URL.")
+    geo_an.add_argument("url", help="Target website URL.")
+    geo_an.add_argument("--max-pages", type=int, default=25)
+    geo_an.add_argument("--allow-local-targets", action="store_true")
+    geo_an.add_argument("--output", type=str, default=None)
+
+    geo_imp = geo_sub.add_parser("import-citations", help="Import externally observed AI citation JSON records.")
+    geo_imp.add_argument("input_file", help="Path to JSON citation observations file.")
+    geo_imp.add_argument("--output", type=str, default=None)
+
+    # 7. Unified Opportunities (Phase 5)
+    opp_p = sub.add_parser("opportunities", help="Unified search, content, technical, and GEO opportunity report.")
+    opp_sub = opp_p.add_subparsers(dest="opp_action", required=True)
+    opp_rep = opp_sub.add_parser("report", help="Generate unified opportunity report for a website.")
+    opp_rep.add_argument("url", help="Target website URL.")
+    opp_rep.add_argument("--keywords", default=None, help="Optional CSV/JSON keyword file.")
+    opp_rep.add_argument("--max-pages", type=int, default=25)
+    opp_rep.add_argument("--allow-local-targets", action="store_true")
+    opp_rep.add_argument("--output", type=str, default=None)
+
+    # 8. Organic Growth Intelligence (Phase 6)
+    gr_p = sub.add_parser("growth", help="Organic Growth Intelligence (Link/PR, Distribution, SXO/CRO, Experiments).")
+    gr_sub = gr_p.add_subparsers(dest="growth_domain", required=True)
+
+    gr_links = gr_sub.add_parser("links", help="Qualify candidate ethical link opportunities from JSON.")
+    gr_links.add_argument("input_file", help="Path to JSON file containing candidate link opportunities.")
+    gr_links.add_argument("--output", type=str, default=None)
+
+    gr_pr = gr_sub.add_parser("pr", help="Generate evidence-backed Digital PR angles.")
+    gr_pr.add_argument("--topic", required=True)
+    gr_pr.add_argument("--brand", default=None)
+    gr_pr.add_argument("--output", type=str, default=None)
+
+    gr_rep = gr_sub.add_parser("repurpose", help="Generate a derivative content repurposing outline.")
+    gr_rep.add_argument("--ref", required=True, help="Original content URL or ID.")
+    gr_rep.add_argument("--title", required=True)
+    gr_rep.add_argument("--body", required=True)
+    gr_rep.add_argument("--format", choices=sorted(REPURPOSE_FORMATS), default="article_to_social")
+    gr_rep.add_argument("--output", type=str, default=None)
+
+    gr_sxo = gr_sub.add_parser("sxo", help="Run SXO & CRO assessment on a website URL.")
+    gr_sxo.add_argument("url")
+    gr_sxo.add_argument("--max-pages", type=int, default=20)
+    gr_sxo.add_argument("--allow-local-targets", action="store_true")
+    gr_sxo.add_argument("--output", type=str, default=None)
+
+    gr_exp = gr_sub.add_parser("experiment", help="Create a structured GrowthExperiment contract.")
+    gr_exp.add_argument("--objective", required=True)
+    gr_exp.add_argument("--hypothesis", required=True)
+    gr_exp.add_argument("--kpi", required=True)
+    gr_exp.add_argument("--target", action="append", default=["/"])
+    gr_exp.add_argument("--output", type=str, default=None)
+
+    # 9. Providers (Phase 7)
+    prov_p = sub.add_parser("providers", help="Inspect optional provider adapters and authentication status.")
+    prov_sub = prov_p.add_subparsers(dest="prov_action", required=True)
+    prov_sub.add_parser("list", help="List supported optional provider adapters.")
+    prov_st = prov_sub.add_parser("status", help="Show provider configuration and auth readiness.")
+    prov_st.add_argument("--output", type=str, default=None)
+    prov_val = prov_sub.add_parser("validate", help="Validate provider adapter contracts without live calls.")
+    prov_val.add_argument("--output", type=str, default=None)
+
+    # 10. CSV Import (Phase 7)
+    imp_p = sub.add_parser("import", help="Import user-provided datasets with schema and formula-injection validation.")
+    imp_sub = imp_p.add_subparsers(dest="import_action", required=True)
+    imp_csv = imp_sub.add_parser("csv", help="Import a CSV export into normalized Optivance records.")
+    imp_csv.add_argument("input_file", help="Path to CSV file.")
+    imp_csv.add_argument(
+        "--dataset",
+        required=True,
+        choices=("search_performance", "analytics", "backlinks", "keyword_metrics", "crawl_exports", "performance_metrics"),
+    )
+    imp_csv.add_argument("--output", type=str, default=None)
+
+    # 11. Monitoring & Drift Detection (Phase 7)
+    mon_p = sub.add_parser("monitor", help="Create and compare portable monitoring snapshots.")
+    mon_sub = mon_p.add_subparsers(dest="mon_action", required=True)
+    mon_snap = mon_sub.add_parser("snapshot", help="Create an integrity-hashed monitoring snapshot from audit JSON.")
+    mon_snap.add_argument("--site", required=True, help="Site/property identifier.")
+    mon_snap.add_argument("--id", dest="snapshot_id", required=True, help="Unique snapshot identifier.")
+    mon_snap.add_argument("--input", required=True, help="Path to audit JSON file.")
+    mon_snap.add_argument("--provider", default="optivance_tier1")
+    mon_snap.add_argument("--output", type=str, required=True)
+
+    mon_cmp = mon_sub.add_parser("compare", help="Compare baseline and current snapshots for regressions.")
+    mon_cmp.add_argument("baseline", help="Path to baseline snapshot JSON.")
+    mon_cmp.add_argument("current", help="Path to current snapshot JSON.")
+    mon_cmp.add_argument("--output", type=str, default=None)
+
+    # 12. Multi-Format Reporting (Phase 7)
+    rep_p = sub.add_parser("report", help="Render safe Markdown, standalone HTML, or JSON reports.")
+    rep_sub = rep_p.add_subparsers(dest="rep_action", required=True)
+    rep_ren = rep_sub.add_parser("render", help="Render a unified report from audit JSON.")
+    rep_ren.add_argument("input_file", help="Path to input JSON report payload.")
+    rep_ren.add_argument("--format", choices=("markdown", "html", "json"), default="markdown")
+    rep_ren.add_argument("--output", type=str, default=None)
+
+    # 13. Benchmark Suite (Phase 8)
+    bench_p = sub.add_parser("benchmark", help="Run local F01..F16 ground-truth benchmarks.")
+    bench_sub = bench_p.add_subparsers(dest="bench_action", required=True)
+    bench_run = bench_sub.add_parser("run", help="Execute local synthetic benchmark fixtures.")
+    bench_run.add_argument("--fixture", action="append", default=None, help="Specific fixture ID (e.g. F01).")
+    bench_run.add_argument("--no-scale", action="store_true", help="Skip 50-page local crawl timing.")
+    bench_run.add_argument("--output", type=str, default=None)
+    bench_sum = bench_sub.add_parser("summary", help="Print summary metrics from a benchmark JSON output.")
+    bench_sum.add_argument("input_file", help="Path to benchmark JSON output.")
+
+    # 14. Routing Evaluation (Phase 8)
+    eval_p = sub.add_parser("eval", help="Run Optivance evaluation harnesses.")
+    eval_sub = eval_p.add_subparsers(dest="eval_action", required=True)
+    eval_rt = eval_sub.add_parser("routing", help="Evaluate intent routing accuracy on held-out cases.")
+    eval_rt.add_argument("--dataset", default=None, help="Optional path to held-out JSON dataset.")
+    eval_rt.add_argument("--output", type=str, default=None)
+
+    # 15. Cross-Agent Compatibility (Phase 8)
+    compat_p = sub.add_parser("compat", help="Validate thin cross-agent adapters.")
+    compat_sub = compat_p.add_subparsers(dest="compat_action", required=True)
+    compat_val = compat_sub.add_parser("validate", help="Validate universal, claude, codex, and antigravity adapters.")
+    compat_val.add_argument("--output", type=str, default=None)
+
+    return parser
+
+
+def _render_keywords_markdown(data: dict[str, Any]) -> str:
+    lines = [
+        "# Optivance Keyword Research Summary",
+        "",
+        f"- **Unique Keywords:** `{data['unique_keywords']}`",
+        f"- **Provider Metrics Supplied:** `{data['provider_metrics_available_count']}`",
+        f"- **Clusters:** `{len(data['clusters'])}` (Unclustered: `{len(data['unclustered_keywords'])}`)",
+        "",
+        "| Keyword | Intent | Metrics Status | Heuristic Score | Effort |",
+        "|---|---|---|---:|---|",
+    ]
+    for opp in data["opportunities"][:30]:
+        lines.append(
+            f"| `{opp['normalized_query']}` | `{opp['intent']}` | `{opp['metrics_status']}` | "
+            f"{opp['heuristic_score']} | {opp['estimated_effort']} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        if args.command == "audit":
+            if args.dry_run:
+                from scripts.core.url_safety import validate_url_syntax
+
+                parsed = validate_url_syntax(args.url)
+                payload = {
+                    "mode": "Discovery",
+                    "dry_run": True,
+                    "validated_target": parsed.normalized_url,
+                    "scope": args.scope,
+                    "max_pages": args.max_pages,
+                    "max_depth": args.max_depth,
+                    "max_requests": args.max_requests,
+                    "max_seconds": args.max_seconds,
+                }
+                rendered = dumps_deterministic(payload, indent=2) + "\n"
+            else:
+                report = run_technical_audit(
+                    args.url,
+                    max_pages=args.max_pages,
+                    max_depth=args.max_depth,
+                    scope_policy=args.scope,
+                    sitemap_urls=args.sitemap,
+                    user_agent=args.user_agent,
+                    allow_local_targets=args.allow_local_targets,
+                    max_requests=args.max_requests,
+                    max_execution_seconds=args.max_seconds,
+                )
+                rendered = (
+                    dumps_deterministic(report.to_dict(), indent=2) + "\n"
+                    if args.format == "json"
+                    else render_markdown_report(report)
+                )
+            _write_output(rendered, args.output)
+            return 0
+
+        if args.command == "keywords" and args.kw_action == "analyze":
+            recs = _load_keywords_file(args.input_file)
+            result = analyze_keywords(recs)
+            rendered = (
+                _render_keywords_markdown(result)
+                if args.format == "markdown"
+                else dumps_deterministic(result, indent=2) + "\n"
+            )
+            _write_output(rendered, args.output)
+            return 0
+
+        if args.command == "topics" and args.topic_action == "cluster":
+            recs = _load_keywords_file(args.input)
+            clusters, unclustered = build_topic_clusters(recs)
+            payload = {
+                "clusters": [c.to_dict() for c in clusters],
+                "unclustered_keywords": unclustered,
+            }
+            _write_output(dumps_deterministic(payload, indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "competitors" and args.comp_action == "analyze":
+            client = _make_client(
+                max_requests=max(50, args.max_pages * (len(args.competitor) + 2)),
+                max_seconds=120.0,
+                allow_local_targets=args.allow_local_targets,
+            )
+            target_crawl = crawl_site(
+                args.domain,
+                http_client=client,
+                config=CrawlConfig(max_pages=args.max_pages, max_depth=2),
+            )
+            profiles = []
+            for comp_url in args.competitor:
+                prof, _ = crawl_competitor_public_content(
+                    comp_url,
+                    http_client=client,
+                    max_pages=args.max_pages,
+                )
+                profiles.append(prof)
+            gap = analyze_competitor_gaps(target_crawl, profiles)
+            _write_output(dumps_deterministic(gap.to_dict(), indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "content" and args.content_action == "audit":
+            client = _make_client(
+                max_requests=max(50, args.max_pages * 2),
+                max_seconds=120.0,
+                allow_local_targets=args.allow_local_targets,
+            )
+            crawl = crawl_site(
+                args.url,
+                http_client=client,
+                config=CrawlConfig(max_pages=args.max_pages, max_depth=2),
+            )
+            res = audit_content(crawl)
+            _write_output(dumps_deterministic(res, indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "content" and args.content_action == "brief":
+            brief = generate_content_brief(args.topic, target_audience=args.audience)
+            if args.format == "markdown":
+                b = brief.to_dict()
+                md = (
+                    f"# Content Brief: {b['proposed_title']}\n\n"
+                    f"- **Primary Keyword:** `{b['primary_keyword']}`\n"
+                    f"- **Primary Intent:** `{b['primary_intent']}`\n"
+                    f"- **Language:** `{b['language']}`\n"
+                    f"- **Audience ({b['audience_confidence']}):** {b['target_audience']}\n\n"
+                    "## Suggested Headings\n"
+                    + "\n".join(f"- {h}" for h in b["suggested_headings"])
+                    + "\n\n## Verification Checklist\n"
+                    + "\n".join(f"- [ ] {c}" for c in b["verification_checklist"])
+                    + "\n"
+                )
+                _write_output(md, args.output)
+            else:
+                _write_output(dumps_deterministic(brief.to_dict(), indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "geo" and args.geo_action == "analyze":
+            client = _make_client(
+                max_requests=max(50, args.max_pages * 2),
+                max_seconds=120.0,
+                allow_local_targets=args.allow_local_targets,
+            )
+            crawl = crawl_site(
+                args.url,
+                http_client=client,
+                config=CrawlConfig(max_pages=args.max_pages, max_depth=2),
+            )
+            geo = analyze_geo_readiness(crawl)
+            _write_output(dumps_deterministic(geo.to_dict(), indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "geo" and args.geo_action == "import-citations":
+            res = import_ai_citations(Path(args.input_file))
+            _write_output(dumps_deterministic(res, indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "opportunities" and args.opp_action == "report":
+            tech = run_technical_audit(
+                args.url,
+                max_pages=args.max_pages,
+                allow_local_targets=args.allow_local_targets,
+            )
+            kw_res = analyze_keywords(_load_keywords_file(args.keywords)) if args.keywords else None
+            unified = build_unified_opportunities(
+                technical_findings=tech.findings,
+                keyword_analysis=kw_res,
+            )
+            _write_output(dumps_deterministic(unified, indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "growth":
+            import json as _json
+
+            if args.growth_domain == "links":
+                raw = _json.loads(Path(args.input_file).read_text(encoding="utf-8-sig"))
+                items = raw.get("candidates", raw) if isinstance(raw, dict) else raw
+                res = discover_link_opportunities(items if isinstance(items, list) else [])
+                _write_output(dumps_deterministic(res, indent=2) + "\n", args.output)
+                return 0
+            if args.growth_domain == "pr":
+                angles = generate_pr_angles(topic=args.topic, brand_name=args.brand)
+                _write_output(
+                    dumps_deterministic({"angles": [a.to_dict() for a in angles]}, indent=2) + "\n",
+                    args.output,
+                )
+                return 0
+            if args.growth_domain == "repurpose":
+                asset = repurpose_content(
+                    original_content_ref=args.ref,
+                    title=args.title,
+                    body_text=args.body,
+                    target_format=args.format,
+                )
+                _write_output(dumps_deterministic(asset.to_dict(), indent=2) + "\n", args.output)
+                return 0
+            if args.growth_domain == "sxo":
+                client = _make_client(
+                    max_requests=max(40, args.max_pages * 2),
+                    max_seconds=120.0,
+                    allow_local_targets=args.allow_local_targets,
+                )
+                crawl = crawl_site(
+                    args.url,
+                    http_client=client,
+                    config=CrawlConfig(max_pages=args.max_pages, max_depth=2),
+                )
+                res = assess_sxo_and_cro(crawl)
+                _write_output(dumps_deterministic(res, indent=2) + "\n", args.output)
+                return 0
+            if args.growth_domain == "experiment":
+                exp = GrowthExperiment(
+                    experiment_id="EXP-0001",
+                    objective=args.objective,
+                    hypothesis=args.hypothesis,
+                    target_pages=tuple(args.target),
+                    baseline_evidence="Baseline analytics not yet attached.",
+                    proposed_intervention="Define control and variant before approval.",
+                    primary_kpi=args.kpi,
+                    secondary_kpis=(),
+                    guardrail_metrics=("Bounce rate",),
+                    expected_direction="increase",
+                    required_instrumentation=("First-party analytics event tracking",),
+                    sample_requirements="Compute from verified baseline traffic before launch.",
+                    status="evidence_required",
+                )
+                _write_output(dumps_deterministic(exp.to_dict(), indent=2) + "\n", args.output)
+                return 0
+
+        if args.command == "providers":
+            from integrations.bing.webmaster import BingWebmasterAdapter, IndexNowAdapter
+            from integrations.google.ga4 import GA4Adapter
+            from integrations.google.gsc import GSCAdapter
+            from integrations.google.psi_crux import PSICrUXAdapter
+
+            adapters = [
+                GSCAdapter(),
+                PSICrUXAdapter(),
+                GA4Adapter(),
+                BingWebmasterAdapter(),
+                IndexNowAdapter(),
+            ]
+            if args.prov_action == "list":
+                payload = {"providers": [a.provider_id for a in adapters]}
+                _write_output(dumps_deterministic(payload, indent=2) + "\n", None)
+                return 0
+            if args.prov_action in {"status", "validate"}:
+                items = [
+                    {
+                        "provider_id": a.provider_id,
+                        "capabilities": list(a.capabilities),
+                        "requires_auth": a.requires_auth,
+                        "health": a.health_check().to_dict(),
+                    }
+                    for a in adapters
+                ]
+                payload = {"status": "ok", "live_network_calls_made": False, "providers": items}
+                _write_output(dumps_deterministic(payload, indent=2) + "\n", args.output)
+                return 0
+
+        if args.command == "import" and args.import_action == "csv":
+            from integrations.optional.csv_import import import_csv_dataset
+
+            res = import_csv_dataset(Path(args.input_file), dataset_type=args.dataset)
+            _write_output(dumps_deterministic(res.to_dict(), indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "monitor":
+            import json as _json
+            from scripts.monitoring.drift_compare import compare_snapshots
+            from scripts.monitoring.drift_snapshot import (
+                create_monitoring_snapshot,
+                load_snapshot,
+                save_snapshot,
+            )
+
+            if args.mon_action == "snapshot":
+                raw = _json.loads(Path(args.input).read_text(encoding="utf-8-sig"))
+                snap = create_monitoring_snapshot(
+                    snapshot_id=args.snapshot_id,
+                    site_id=args.site,
+                    source_provider=args.provider,
+                    pages=raw.get("url_inventory") or raw.get("pages") or [],
+                    technical_findings=raw.get("findings") or raw.get("technical_findings") or [],
+                    search_performance=raw.get("search_performance"),
+                    cwv_observations=raw.get("cwv_observations") or [],
+                )
+                save_snapshot(snap, Path(args.output))
+                _write_output(
+                    dumps_deterministic({"status": "saved", "path": args.output, "snapshot_sha256": snap.snapshot_sha256}, indent=2) + "\n",
+                    None,
+                )
+                return 0
+            if args.mon_action == "compare":
+                base = load_snapshot(Path(args.baseline))
+                curr = load_snapshot(Path(args.current))
+                diff = compare_snapshots(base, curr)
+                _write_output(dumps_deterministic(diff.to_dict(), indent=2) + "\n", args.output)
+                return 0
+
+        if args.command == "report" and args.rep_action == "render":
+            import json as _json
+            from scripts.reporting.render_report import (
+                render_json_report,
+                render_markdown_unified_report,
+                render_standalone_html_report,
+            )
+
+            raw = _json.loads(Path(args.input_file).read_text(encoding="utf-8-sig"))
+            if args.format == "html":
+                rendered = render_standalone_html_report(raw)
+            elif args.format == "json":
+                rendered = render_json_report(raw)
+            else:
+                rendered = render_markdown_unified_report(raw)
+            _write_output(rendered, args.output)
+            return 0
+
+        if args.command == "benchmark":
+            import json as _json
+            from evals.benchmark_runner import run_benchmark_suite
+
+            if args.bench_action == "run":
+                res = run_benchmark_suite(
+                    fixture_ids=args.fixture,
+                    run_scale_bench=not args.no_scale,
+                )
+                _write_output(dumps_deterministic(res, indent=2) + "\n", args.output)
+                return 0
+            if args.bench_action == "summary":
+                raw = _json.loads(Path(args.input_file).read_text(encoding="utf-8-sig"))
+                summary = {"metrics": raw.get("metrics", {}), "targets_met": raw.get("targets_met", {})}
+                _write_output(dumps_deterministic(summary, indent=2) + "\n", None)
+                return 0
+
+        if args.command == "eval" and args.eval_action == "routing":
+            from evals.routing_eval import evaluate_routing_heldout
+
+            rep = evaluate_routing_heldout(args.dataset)
+            _write_output(dumps_deterministic(rep.to_dict(), indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "compat" and args.compat_action == "validate":
+            from adapters import validate_all_adapters
+
+            rep = validate_all_adapters()
+            _write_output(dumps_deterministic(rep, indent=2) + "\n", args.output)
+            return 0
+
+    except OptivanceError as exc:
+        emit_error(exc)
+        return exc.exit_code
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

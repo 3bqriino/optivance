@@ -1,0 +1,25 @@
+{
+  "fixture_id": "F12",
+  "scenario": "Invalid and deprecated structured data",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "structured_data", "title_contains": "json-ld", "severity_in": ["High", "Medium", "Low"]}
+  ],
+  "allowed_findings": [],
+  "expected_behavior": "Detect invalid JSON-LD syntax and deprecated HowTo structured data type.",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain"},
+      "body": "User-agent: *\nAllow: /\n"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Structured Data Defects</title><meta name=\"description\" content=\"Page containing malformed and deprecated JSON-LD.\"><link rel=\"canonical\" href=\"{base_url}/\"><script type=\"application/ld+json\">{invalid_json: true</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"HowTo\",\"name\":\"Old HowTo\"}</script></head><body><h1>Structured Data Defects</h1></body></html>"
+    }
+  }
+}

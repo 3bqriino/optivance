@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose an improvement or new capability aligned with Optivance's architecture
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What SEO, GEO/AEO, growth, measurement, or agent workflow gap does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the expected behavior and how it preserves zero mandatory dependencies and epistemic discipline.
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Project Alignment
+      options:
+        - label: Works with zero mandatory third-party dependencies (or degrades gracefully as an optional extra)
+        - label: Preserves clean-room MIT licensing and evidence provenance

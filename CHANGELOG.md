@@ -1,0 +1,76 @@
+# Changelog
+
+All notable changes to **Optivance** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0-rc.1] — Release Candidate (Engineering Closure)
+
+### Added — Phase 9 (Finalization, GitHub Preparation & Release Candidate)
+- Standardized repository hygiene with `.gitattributes`, `.editorconfig`, hardened `.gitignore`, GitHub issue/PR templates (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`), and expanded CI CLI smoke checks in `.github/workflows/ci.yml`.
+- Completed open-source documentation suite: rewritten `README.md`, `docs/installation.md`, `docs/quickstart.md`, `docs/architecture.md`, and `docs/limitations.md`.
+- Prepared release candidate artifacts (`v1.0.0-rc.1` / PEP 440 `1.0.0rc1`): `docs/release/RELEASE_NOTES_v1.0.0-rc.1.md`, `docs/release/RELEASE_CHECKLIST.md`, and `docs/release/release_checklist.json`.
+- Prepared visual branding and launch handoff briefs (non-finalized, pending owner review): `docs/branding/BRAND_IDENTITY_BRIEF.md`, `docs/launch/LAUNCH_CONTENT_DRAFTS.md` (English + Egyptian Arabic + platform drafts + FAQ), and `docs/launch/PROJECT_LANDING_PAGE_BRIEF.md`.
+- Completed benchmark validity remediation (`P7-REVIEW-01` exact 1-to-1 bipartite matching & `P7-REVIEW-02` real Phase 3 `AuditGate.evaluate_finding()` verification accounting) with 10 regression tests in `tests/phase7/test_benchmark_validity.py`.
+- Produced final Phase 9 QA, security, license, dependency, GitHub readiness, and release-candidate reports under `reports/phase-9/`.
+
+## [Unreleased]
+
+### Added — Merged Phase 7 + Phase 8 (Measurement, Integrations, Monitoring, Benchmarking & Cross-Agent Validation)
+- Implemented Module 7.1 Provider Integration Foundation (`integrations/base.py`, `integrations/auth.py`): `ProviderAdapter`, 5-tier `FallbackLadder`, `QuotaTracker` with optional JSON persistence, opt-in `ProviderRegistry`, and least-privilege OAuth 2.0 read-only credential helpers.
+- Implemented Module 7.2 Optional Authorized Integrations: `integrations/google/gsc.py` (Search Analytics normalized to `PerformanceSnapshot` + URL Inspection), `integrations/google/psi_crux.py` (strictly separated field CrUX vs lab Lighthouse CWV), `integrations/google/ga4.py` (explicit conversion event configuration), `integrations/bing/webmaster.py` (`BingWebmasterAdapter` + `ExecutionMode.CONTROLLED_EXECUTION`-gated `IndexNowAdapter`), and zero-dependency `integrations/optional/csv_import.py` (6 dataset types, strict column validation, CSV formula-injection defense).
+- Implemented Module 7.3 Monitoring & Drift Detection (`scripts/monitoring/drift_snapshot.py`, `drift_compare.py`) with SHA-256 tamper verification, incompatible provider/date-range rejection, and non-causation drift alerts.
+- Implemented Module 7.4 Safe Multi-Format Report Generation (`scripts/reporting/render_report.py`) producing redacted Markdown, JSON, and XSS-safe standalone HTML (CSP `default-src 'none'`, zero external assets).
+- Implemented Module 7.5 Thin Portable Agent Adapters (`adapters/`: `universal`, `claude`, `codex`, `antigravity`) and 45-case held-out routing evaluation (`evals/routing_eval.py`, `evals/routing_heldout.json`).
+- Implemented Module 7.6 Benchmark & Evaluation Framework (`evals/benchmark_runner.py`) and all 16 local ground-truth fixtures (`evals/fixtures/F01/` through `F16/`).
+- Extended Tier 1 CLI (`providers`, `import csv`, `monitor`, `report render`, `benchmark`, `eval routing`, `compat validate`), CI workflows, tests (`tests/phase7/`), and reports (`reports/phase-7/`).
+
+### Added — Phase 6 (Organic Growth Intelligence — Engine 04)
+- Implemented Module 6.1 Ethical Link Building & Digital PR Intelligence (`scripts/growth/link_pr.py`) with spam-scheme rejection, URL/IP safety checks, prompt-injection detection, and human-reviewable draft-only outreach.
+- Implemented Module 6.2 Organic Distribution & Content Repurposing (`scripts/growth/distribution.py`) supporting 8 derivative formats, strict lifecycle transitions, Arabic dialect preservation, and zero auto-publishing.
+- Implemented Module 6.3 SXO & CRO Intelligence (`scripts/growth/sxo_cro.py`) integrating Phase 4/5 evidence, conversion path & accessibility checks (honest WCAG limitations), prioritized CRO recommendations, testable hypotheses, and `AuditGate`-validated `SeoFinding` export.
+- Implemented Module 6.4 Organic Growth Experimentation (`scripts/growth/experiments.py`) with 9-state lifecycle governance, 18-field experiment contracts, decomposable prioritization, honest result interpretation, and portable JSON `LearningRepository`.
+- Added Phase 6 stdlib structural contracts (`scripts/growth/contracts.py`), extended Tier 1 CLI (`python -m optivance growth ...`), Phase 6 unit/integration/security tests (`tests/phase6/`), CI gates, and integrated self-audit reports (`reports/phase-6/`).
+
+### Added — Phase 5 (Search Intelligence, Content Strategy & AI Visibility Engine)
+- Implemented Arabic/English keyword research, normalization, search intent classification, clustering, and explainable opportunity modeling (`scripts/search/keyword_research.py`).
+- Implemented authorized SERP observation ingestion (`scripts/search/serp_intelligence.py`) and bounded public competitor gap analysis (`scripts/search/competitor_analysis.py`).
+- Implemented topic clustering (`scripts/content/topic_clustering.py`), site architecture & internal linking (`scripts/content/site_architecture.py`), content auditing & inventory (`scripts/content/content_audit.py`), content briefs (`scripts/content/content_briefs.py`), and strategy orchestration (`scripts/content/content_strategy.py`).
+- Implemented programmatic SEO safeguards (`scripts/content/programmatic_content.py`) and Arabic/English multilingual safeguards (`scripts/content/multilingual_content.py`).
+- Implemented GEO/AEO answer readiness (`scripts/ai_visibility/answer_readiness.py`), entity consistency (`scripts/ai_visibility/entity_consistency.py`), AI crawler policy classification (`scripts/ai_visibility/ai_crawler_policy.py`), external AI citation observation ingestion, and decomposable readiness analysis (`scripts/ai_visibility/geo_analysis.py`).
+- Implemented unified dependency-aware opportunity prioritization (`scripts/reporting/opportunity_model.py`), extended Tier 1 CLI (`optivance/__main__.py`), official rule references (`references/search_content/RULES_REFERENCE.md`), Phase 5 test suites (`tests/phase5/`), CI gates, and `reports/phase-5/`.
+
+### Added — Phase 4 (Technical Intelligence Foundation)
+- Implemented clean-room RFC 9309 `robots.txt` parser (`scripts/discovery/robots_parser.py`) per ADR-003.
+- Implemented XXE-safe XML sitemap & bounded gzip parser (`scripts/discovery/sitemap_parser.py`), recursive sitemap index traversal (`scripts/discovery/sitemap_index.py`), and URL normalization/deduplication (`scripts/discovery/url_discovery.py`).
+- Implemented bounded, robots-aware BFS crawler (`scripts/crawler/crawl_site.py`), fault-tolerant stdlib HTML signal extractor (`scripts/crawler/html_extract.py`), redirect tracer (`scripts/crawler/redirect_trace.py`), and link graph analyzer (`scripts/crawler/link_graph.py`).
+- Implemented technical SEO audit modules: indexability & canonicalization (`scripts/audits/indexability.py`), on-page & media (`scripts/audits/on_page.py`), structured data (`scripts/audits/structured_data.py`), and hreflang (`scripts/audits/hreflang.py`).
+- Implemented Core Web Vitals & local technical performance evidence foundation (`scripts/performance/cwv_evidence.py`) and optional SSRF-isolated Playwright rendering helper (`scripts/rendering/render_page.py`).
+- Implemented unified technical audit orchestrator, deterministic deduplication/prioritization, Markdown/JSON reporting (`scripts/reporting/technical_audit.py`), and zero-dependency Tier 1 CLI (`python -m optivance audit ...`).
+- Added official technical rule references (`references/technical/RULES_REFERENCE.md`), Phase 4 test suites (`tests/phase4/`), CI Phase 4 gates, and `reports/phase-4/`.
+
+### Added — Phase 3 (Security & Execution Core — Production Foundation)
+- Implemented zero-dependency Tier 1 SSRF defense and URL validation (`scripts/core/url_safety.py`) per ADR-002.
+- Implemented synchronous, DNS-pinned, proxy-isolated, bounded HTTP/1.1 client (`scripts/core/http_client.py`).
+- Implemented deterministic resource budgets (`scripts/core/budgets.py`) and origin-isolated, credential-safe LRU response cache (`scripts/core/cache.py`).
+- Implemented secret/credential redaction (`scripts/core/redaction.py`) and prompt-injection trust-boundary isolation (`scripts/core/trust_boundaries.py`).
+- Implemented epistemic finding verification (`scripts/core/verify_findings.py`) and independent `AuditGate` with the 4-mode execution safety state machine (`scripts/core/audit_gate.py`).
+- Added adversarial security test suites in `tests/security/` and Phase 3 security/architecture documentation in `docs/` and `reports/phase-3/`.
+- Extended `.github/workflows/ci.yml` with explicit security regression tests and `-W error` zero-dependency enforcement.
+
+### Added — Phase 2.2 (Architecture Hardening & Repository Bootstrap)
+- Hardened Architecture Specification v1.2 (`research/phase-2/ARCHITECTURE_SPECIFICATION_V1.2.md`) and Architecture Decisions Record (`research/phase-2/ARCHITECTURE_DECISIONS.md`).
+- Bootstrapped clean-room MIT repository structure, governance files (`LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SOURCES.md`, `THIRD_PARTY_NOTICES`), and `pyproject.toml` (Python >=3.11, zero mandatory runtime dependencies).
+- Published five JSON Schema Draft 2020-12 data contracts in `schemas/`:
+  - `website-profile.schema.json`
+  - `url-inventory.schema.json`
+  - `finding.schema.json`
+  - `action-plan.schema.json`
+  - `performance-snapshot.schema.json`
+- Added minimal standard-library foundation contract utilities (`scripts/core/errors.py`, `scripts/core/serialization.py`, `scripts/core/contracts.py`) plus CI quality gate scripts (`scripts/core/license_guard.py`, `scripts/core/validate_skill.py`).
+- Added bootstrap placeholder `SKILL.md` for Agent Skills specification validation (not a functional production skill).
+- Added GitHub Actions CI workflow (`.github/workflows/ci.yml`) and foundation test suites (`tests/schemas/`, `tests/contracts/`, `tests/security/`, `tests/structure/`).
+
+### Changed — Pre-Release Contract Hardening (ADR-004 & ADR-006)
+- **UrlInventory (`schemas/url-inventory.schema.json`):** Removed `"blocked"` from the `indexability` enum (now `["indexable", "noindex", "canonicalized_elsewhere", "non_200", "unknown"]`) to enforce strict separation between crawlability (`blocked_by_robots`) and indexability. Pre-release breaking change relative to Phase 1 draft `DATA_CONTRACTS.md`; `schema_version` remains `"1.0.0"` prior to `v1.0.0` release.
+- **Nested Contract Strictness:** Added `"additionalProperties": false` to structured nested objects across all five schemas while keeping intentional open extension maps (`WebsiteProfile.metadata`, `SeoFinding.evidence.measured_values`) open.

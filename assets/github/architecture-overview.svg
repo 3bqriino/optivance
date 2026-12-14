@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-label="Optivance Five-Engine Architecture Overview">
+  <rect width="1200" height="620" fill="#F5EFDF"/>
+  <rect x="24" y="24" width="1152" height="72" rx="10" fill="#111110"/>
+  <text x="52" y="58" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#F5EFDF">OPTIVANCE — Five-Engine Architecture (v1.0.0-rc.1)</text>
+  <text x="52" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#D0DEC5">Zero Mandatory Dependencies (Python 3.11+ Stdlib)  |  5 Draft 2020-12 Schemas  |  4 Execution Safety Modes  |  Clean-Room MIT</text>
+
+  <!-- Entry Layer -->
+  <rect x="24" y="116" width="1152" height="64" rx="8" fill="#D8C9EF" stroke="#111110" stroke-width="1.5"/>
+  <text x="48" y="143" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#111110">Entrypoints &amp; Thin Agent Adapters (SKILL.md + adapters/{universal, claude, codex, antigravity})</text>
+  <text x="48" y="164" font-family="Consolas, monospace" font-size="12" fill="#111110">Deterministic Intent Router (evals/routing_eval.py)  -&gt;  Tier 1 CLI (python -m optivance ...)</text>
+
+  <!-- Engine 01 -->
+  <rect x="24" y="202" width="1152" height="72" rx="8" fill="#111110"/>
+  <rect x="24" y="202" width="10" height="72" rx="2" fill="#EF4136"/>
+  <text x="50" y="230" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#FBC43A">Engine 01 — Security &amp; Execution Core (scripts/core/)</text>
+  <text x="50" y="253" font-family="Consolas, monospace" font-size="12" fill="#F5EFDF">url_safety.py (SSRF/IPv4/IPv6)  |  http_client.py (DNS-Pinned HTTP/1.1)  |  budgets.py  |  cache.py  |  redaction.py  |  trust_boundaries.py  |  audit_gate.py</text>
+
+  <!-- Engines 02, 03, 04 -->
+  <rect x="24" y="294" width="370" height="170" rx="8" fill="#D0DEC5" stroke="#111110" stroke-width="1.5"/>
+  <text x="42" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#111110">Engine 02 — Discovery &amp; Tech SEO</text>
+  <text x="42" y="346" font-family="Consolas, monospace" font-size="12" fill="#111110">- RFC 9309 robots.txt parser</text>
+  <text x="42" y="366" font-family="Consolas, monospace" font-size="12" fill="#111110">- XXE-safe XML &amp; gzip sitemaps</text>
+  <text x="42" y="386" font-family="Consolas, monospace" font-size="12" fill="#111110">- Bounded BFS crawler &amp; link graph</text>
+  <text x="42" y="406" font-family="Consolas, monospace" font-size="12" fill="#111110">- Indexability &amp; canonical audits</text>
+  <text x="42" y="426" font-family="Consolas, monospace" font-size="12" fill="#111110">- On-page, JSON-LD, hreflang, CWV</text>
+  <text x="42" y="448" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#409A5D">scripts/{discovery,crawler,audits,performance}/</text>
+
+  <rect x="415" y="294" width="370" height="170" rx="8" fill="#F5EFDF" stroke="#111110" stroke-width="1.5"/>
+  <text x="433" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#111110">Engine 03 — Search, Content &amp; GEO</text>
+  <text x="433" y="346" font-family="Consolas, monospace" font-size="12" fill="#111110">- Arabic/English keyword &amp; intent</text>
+  <text x="433" y="366" font-family="Consolas, monospace" font-size="12" fill="#111110">- Authorized SERP &amp; competitor gap</text>
+  <text x="433" y="386" font-family="Consolas, monospace" font-size="12" fill="#111110">- Topic clustering &amp; architecture</text>
+  <text x="433" y="406" font-family="Consolas, monospace" font-size="12" fill="#111110">- Content audit, briefs &amp; safeguards</text>
+  <text x="433" y="426" font-family="Consolas, monospace" font-size="12" fill="#111110">- GEO/AEO readiness &amp; AI crawlers</text>
+  <text x="433" y="448" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#409A5D">scripts/{search,content,ai_visibility}/</text>
+
+  <rect x="806" y="294" width="370" height="170" rx="8" fill="#D0DEC5" stroke="#111110" stroke-width="1.5"/>
+  <text x="824" y="322" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#111110">Engine 04 — Organic Growth</text>
+  <text x="824" y="346" font-family="Consolas, monospace" font-size="12" fill="#111110">- Ethical link &amp; Digital PR angles</text>
+  <text x="824" y="366" font-family="Consolas, monospace" font-size="12" fill="#111110">- 8-format content repurposing</text>
+  <text x="824" y="386" font-family="Consolas, monospace" font-size="12" fill="#111110">- Dialect-preserving distribution</text>
+  <text x="824" y="406" font-family="Consolas, monospace" font-size="12" fill="#111110">- SXO &amp; CRO conversion path audit</text>
+  <text x="824" y="426" font-family="Consolas, monospace" font-size="12" fill="#111110">- 9-state experiments &amp; learning repo</text>
+  <text x="824" y="448" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#409A5D">scripts/growth/</text>
+
+  <!-- Engine 05 -->
+  <rect x="24" y="484" width="1152" height="72" rx="8" fill="#409A5D"/>
+  <text x="48" y="512" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#F5EFDF">Engine 05 — Measurement, Integrations, Monitoring, Reporting &amp; Benchmarks</text>
+  <text x="48" y="535" font-family="Consolas, monospace" font-size="12" fill="#F5EFDF">integrations/ (Optional GSC, PSI/CrUX, GA4, Bing, IndexNow, CSV)  |  scripts/monitoring/ (SHA-256 Drift)  |  render_report.py  |  evals/ (F01-F16)</text>
+
+  <!-- Footer -->
+  <rect x="24" y="572" width="1152" height="28" rx="6" fill="#FBC43A"/>
+  <text x="44" y="591" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#111110">5 Authoritative Draft 2020-12 Schemas (schemas/): WebsiteProfile | UrlInventory | SeoFinding | ActionPlan | PerformanceSnapshot</text>
+</svg>

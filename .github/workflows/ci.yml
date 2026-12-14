@@ -1,0 +1,127 @@
+name: Optivance Foundation CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  foundation-stdlib:
+    name: Tier 1 Stdlib-Only Gates (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository into canonical skill directory
+        uses: actions/checkout@v4
+        with:
+          path: optivance
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Python syntax compilation
+        working-directory: optivance
+        run: python -m compileall -q optivance scripts integrations adapters evals tests
+
+      - name: Parse all five JSON Schemas (stdlib json)
+        working-directory: optivance
+        run: |
+          python -c "
+          import json, pathlib
+          schemas = sorted(pathlib.Path('schemas').glob('*.schema.json'))
+          assert len(schemas) == 5, f'Expected 5 schemas, found {len(schemas)}'
+          for p in schemas:
+              data = json.loads(p.read_text(encoding='utf-8'))
+              assert data.get('\$schema') == 'https://json-schema.org/draft/2020-12/schema', p.name
+              print(f'Parsed OK: {p.name}')
+          "
+
+      - name: Run full unit test suite (zero third-party dependencies, warnings as errors)
+        working-directory: optivance
+        run: python -W error -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run dedicated Phase 3 security regression tests (zero third-party dependencies + live OpenSSL TLS E2E)
+        working-directory: optivance
+        env:
+          OPTIVANCE_REQUIRE_TLS_E2E: "1"
+        run: python -W error -m unittest discover -s tests/security -p "test_*.py" -v
+
+      - name: Run Phase 4 RFC 9309, XML security, and E2E technical audit tests (zero third-party dependencies)
+        working-directory: optivance
+        run: python -W error -m unittest discover -s tests/phase4 -p "test_*.py" -v
+
+      - name: Run Phase 5 Search, Content, GEO/AEO, and CLI tests (zero third-party dependencies)
+        working-directory: optivance
+        run: python -W error -m unittest discover -s tests/phase5 -p "test_*.py" -v
+
+      - name: Run Phase 6 Organic Growth Intelligence tests (zero third-party dependencies)
+        working-directory: optivance
+        run: python -W error -m unittest discover -s tests/phase6 -p "test_*.py" -v
+
+      - name: Run Phase 7+8 Integrations, Monitoring, Reporting, Routing, Adapters & Benchmarks tests
+        working-directory: optivance
+        run: python -W error -m unittest discover -s tests/phase7 -p "test_*.py" -v
+
+      - name: Verify Tier 1 CLI smoke tests (dry-run, providers, routing, compat, benchmark F01)
+        working-directory: optivance
+        run: |
+          python -m optivance audit https://example.com --dry-run
+          python -m optivance providers list
+          python -m optivance eval routing
+          python -m optivance compat validate
+          python -m optivance benchmark run --fixture F01 --no-scale
+
+      - name: Run license, dependency allowlist, and secret guard
+        working-directory: optivance
+        run: python scripts/core/license_guard.py
+
+      - name: Validate Agent Skills Specification (strict directory name)
+        working-directory: optivance
+        run: python scripts/core/validate_skill.py --strict-dir-name .
+
+  full-schema-validation:
+    name: Full JSON Schema Draft 2020-12 Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository into canonical skill directory
+        uses: actions/checkout@v4
+        with:
+          path: optivance
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install optional dev and validation extras
+        working-directory: optivance
+        run: python -m pip install --upgrade pip && pip install -e ".[dev]"
+
+      - name: Validate all 5 schemas against Draft 2020-12 meta-schema
+        working-directory: optivance
+        run: |
+          python -c "
+          import json, pathlib
+          from jsonschema import Draft202012Validator
+          for p in sorted(pathlib.Path('schemas').glob('*.schema.json')):
+              schema = json.loads(p.read_text(encoding='utf-8'))
+              Draft202012Validator.check_schema(schema)
+              print(f'Draft 2020-12 valid: {p.name}')
+          "
+
+      - name: Run full test suite with mandatory jsonschema enforcement
+        working-directory: optivance
+        env:
+          OPTIVANCE_REQUIRE_JSONSCHEMA: "1"
+        run: pytest -v

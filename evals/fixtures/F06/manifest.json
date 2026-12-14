@@ -1,0 +1,57 @@
+{
+  "fixture_id": "F06",
+  "scenario": "Large sitemap structures and protocol limits",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "technical_seo", "title_contains": "404", "url_contains": "/gone-page", "severity_in": ["High", "Medium"]}
+  ],
+  "allowed_findings": [
+    {
+      "category": "internal_linking",
+      "title_contains": "broken destination",
+      "severity_in": ["Medium", "High"],
+      "rationale": "Home page intentionally links to /gone-page to enable crawl discovery alongside the child sitemap."
+    }
+  ],
+  "expected_behavior": "Traverse a sitemap index referencing child sitemaps safely within protocol limits and detect non-200 URLs listed in child sitemaps.",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain"},
+      "body": "User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "headers": {"Content-Type": "application/xml"},
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><sitemap><loc>{base_url}/sitemap-1.xml</loc></sitemap><sitemap><loc>{base_url}/sitemap-2.xml</loc></sitemap></sitemapindex>"
+    },
+    "/sitemap-1.xml": {
+      "status": 200,
+      "headers": {"Content-Type": "application/xml"},
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>{base_url}/</loc></url><url><loc>{base_url}/page-1</loc></url></urlset>"
+    },
+    "/sitemap-2.xml": {
+      "status": 200,
+      "headers": {"Content-Type": "application/xml"},
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>{base_url}/gone-page</loc></url></urlset>"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Sitemap Index Home</title><meta name=\"description\" content=\"Home with child sitemaps.\"><link rel=\"canonical\" href=\"{base_url}/\"></head><body><h1>Sitemap Home</h1><a href=\"/page-1\">Page 1</a><a href=\"/gone-page\">Gone Page</a></body></html>"
+    },
+    "/page-1": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Page One</title><meta name=\"description\" content=\"Valid page one.\"><link rel=\"canonical\" href=\"{base_url}/page-1\"></head><body><h1>Page One</h1><a href=\"/\">Home</a></body></html>"
+    },
+    "/gone-page": {
+      "status": 404,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<html><body><h1>404 Not Found</h1></body></html>"
+    }
+  }
+}

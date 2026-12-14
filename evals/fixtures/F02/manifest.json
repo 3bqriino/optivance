@@ -1,0 +1,41 @@
+{
+  "fixture_id": "F02",
+  "scenario": "WordPress-style archives and duplicate metadata",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "on_page", "title_contains": "duplicate <title>", "severity_in": ["Medium", "High"]},
+    {"category": "on_page", "title_contains": "duplicate meta description", "severity_in": ["Low", "Medium"]}
+  ],
+  "allowed_findings": [],
+  "expected_behavior": "Detect duplicate title tags and duplicate meta descriptions across WordPress-style category, tag, and date archive pages.",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain"},
+      "body": "User-agent: *\nAllow: /\n"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>News Archive - Example Blog</title><meta name=\"description\" content=\"Latest posts from Example Blog archive.\"><link rel=\"canonical\" href=\"{base_url}/\"></head><body><h1>Example Blog</h1><a href=\"/category/news\">Category News</a><a href=\"/tag/news\">Tag News</a><a href=\"/2026/01\">January Archive</a></body></html>"
+    },
+    "/category/news": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>News Archive - Example Blog</title><meta name=\"description\" content=\"Latest posts from Example Blog archive.\"><link rel=\"canonical\" href=\"{base_url}/category/news\"></head><body><h1>Category: News</h1><a href=\"/\">Home</a></body></html>"
+    },
+    "/tag/news": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>News Archive - Example Blog</title><meta name=\"description\" content=\"Latest posts from Example Blog archive.\"><link rel=\"canonical\" href=\"{base_url}/tag/news\"></head><body><h1>Tag: News</h1><a href=\"/\">Home</a></body></html>"
+    },
+    "/2026/01": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>News Archive - Example Blog</title><meta name=\"description\" content=\"Latest posts from Example Blog archive.\"><link rel=\"canonical\" href=\"{base_url}/2026/01\"></head><body><h1>January 2026</h1><a href=\"/\">Home</a></body></html>"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "fixture_id": "F09",
+  "scenario": "Robots and indexation conflicts",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "crawlability", "title_contains": "robots.txt-blocked", "url_contains": "/blocked", "severity_in": ["High", "Medium"]},
+    {"category": "indexability", "title_contains": "noindex", "url_contains": "/noindex-page", "severity_in": ["High", "Medium", "Critical"]}
+  ],
+  "allowed_findings": [],
+  "expected_behavior": "Detect noindex URL included in sitemap.xml and preserve crawlability=blocked_by_robots with indexability=unknown for /blocked.",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain"},
+      "body": "User-agent: *\nDisallow: /blocked\nSitemap: {base_url}/sitemap.xml\n"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "headers": {"Content-Type": "application/xml"},
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>{base_url}/</loc></url><url><loc>{base_url}/noindex-page</loc></url><url><loc>{base_url}/blocked</loc></url></urlset>"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Robots Conflict Home</title><meta name=\"description\" content=\"Home with robots and noindex conflicts.\"><link rel=\"canonical\" href=\"{base_url}/\"></head><body><h1>Home</h1><a href=\"/noindex-page\">Noindex Page</a><a href=\"/blocked\">Blocked Page</a></body></html>"
+    },
+    "/noindex-page": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"robots\" content=\"noindex\"><title>Noindex Page</title><meta name=\"description\" content=\"Noindex page mistakenly in sitemap.\"></head><body><h1>Noindex Page</h1></body></html>"
+    },
+    "/blocked": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><title>Blocked</title></head><body><h1>Should not be crawled</h1></body></html>"
+    }
+  }
+}

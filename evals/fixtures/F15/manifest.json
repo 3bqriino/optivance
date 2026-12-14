@@ -1,0 +1,32 @@
+{
+  "fixture_id": "F15",
+  "scenario": "Mock CWV regression",
+  "mode": "cwv_drift",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "cwv_regression", "title_contains": "lcp", "severity_in": ["High", "Critical"]},
+    {"category": "cwv_regression", "title_contains": "cls", "severity_in": ["High", "Critical", "Medium"]}
+  ],
+  "allowed_findings": [],
+  "expected_behavior": "Detect field Core Web Vitals regression (LCP 1800ms good -> 4500ms poor, CLS 0.05 good -> 0.32 poor) via MonitoringSnapshot drift comparison without fabricating causality.",
+  "baseline_snapshot": {
+    "site_id": "https://fixture-f15.example",
+    "source_provider": "google_crux",
+    "date_range": {"start_date": "2026-01-01", "end_date": "2026-01-28"},
+    "cwv_observations": [
+      {"target": "https://fixture-f15.example/", "metric": "LCP", "device": "mobile", "measurement_type": "field", "value": 1800, "unit": "ms", "rating": "good"},
+      {"target": "https://fixture-f15.example/", "metric": "CLS", "device": "mobile", "measurement_type": "field", "value": 0.05, "unit": "score", "rating": "good"}
+    ]
+  },
+  "current_snapshot": {
+    "site_id": "https://fixture-f15.example",
+    "source_provider": "google_crux",
+    "date_range": {"start_date": "2026-02-01", "end_date": "2026-02-28"},
+    "cwv_observations": [
+      {"target": "https://fixture-f15.example/", "metric": "LCP", "device": "mobile", "measurement_type": "field", "value": 4500, "unit": "ms", "rating": "poor"},
+      {"target": "https://fixture-f15.example/", "metric": "CLS", "device": "mobile", "measurement_type": "field", "value": 0.32, "unit": "score", "rating": "poor"}
+    ]
+  }
+}

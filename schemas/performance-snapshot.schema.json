@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optivance.dev/schemas/performance-snapshot.schema.json",
+  "title": "PerformanceSnapshot",
+  "description": "Normalized search and analytics performance snapshot with explicit data freshness and truncation metadata.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source",
+    "date_range",
+    "data_freshness",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Semantic version of the PerformanceSnapshot contract."
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "gsc_api",
+        "bing_webmaster_api",
+        "ga4_api",
+        "matomo_api",
+        "user_export",
+        "commercial_provider"
+      ],
+      "description": "Telemetry provider or export source."
+    },
+    "property_id": {
+      "type": "string",
+      "description": "Provider property or site identifier."
+    },
+    "date_range": {
+      "type": "object",
+      "required": [
+        "start_date",
+        "end_date"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "data_freshness": {
+      "type": "object",
+      "required": [
+        "fetched_at",
+        "estimated_lag_days"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "estimated_lag_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "type": "boolean",
+          "default": false
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "landing_page": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "query": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "device": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "desktop",
+              "mobile",
+              "tablet",
+              null
+            ]
+          },
+          "clicks": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "impressions": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "ctr": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "average_position": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

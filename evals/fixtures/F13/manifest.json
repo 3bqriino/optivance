@@ -1,0 +1,46 @@
+{
+  "fixture_id": "F13",
+  "scenario": "Orphan pages",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "internal_linking", "title_contains": "orphan", "url_contains": "/orphan-a", "severity_in": ["Low", "Medium"]},
+    {"category": "internal_linking", "title_contains": "orphan", "url_contains": "/orphan-b", "severity_in": ["Low", "Medium"]}
+  ],
+  "allowed_findings": [],
+  "expected_behavior": "Detect URLs declared in sitemap.xml that receive zero observed inbound internal links and label them orphan_candidate.",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain"},
+      "body": "User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "headers": {"Content-Type": "application/xml"},
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>{base_url}/</loc></url><url><loc>{base_url}/linked</loc></url><url><loc>{base_url}/orphan-a</loc></url><url><loc>{base_url}/orphan-b</loc></url></urlset>"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Orphan Fixture Home</title><meta name=\"description\" content=\"Home page linking only to /linked.\"><link rel=\"canonical\" href=\"{base_url}/\"></head><body><h1>Home</h1><a href=\"/linked\">Linked Page</a></body></html>"
+    },
+    "/linked": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Linked Page</title><meta name=\"description\" content=\"Properly linked page.\"><link rel=\"canonical\" href=\"{base_url}/linked\"></head><body><h1>Linked</h1><a href=\"/\">Home</a></body></html>"
+    },
+    "/orphan-a": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Orphan Page A</title><meta name=\"description\" content=\"Orphan page A.\"><link rel=\"canonical\" href=\"{base_url}/orphan-a\"></head><body><h1>Orphan A</h1></body></html>"
+    },
+    "/orphan-b": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Orphan Page B</title><meta name=\"description\" content=\"Orphan page B.\"><link rel=\"canonical\" href=\"{base_url}/orphan-b\"></head><body><h1>Orphan B</h1></body></html>"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "optivance"
+version = "1.0.0rc1"
+description = "Open-source SEO, GEO, AEO & Organic Growth Intelligence for AI agents."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Optivance Contributors" }
+]
+keywords = ["seo", "geo", "aeo", "agent-skills", "organic-growth", "json-schema"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+# Tier 1 core runtime MUST have zero mandatory third-party dependencies.
+dependencies = []
+
+[project.optional-dependencies]
+validation = [
+    "jsonschema>=4.23,<5",
+]
+dev = [
+    "jsonschema>=4.23,<5",
+    "pytest>=8.0,<9",
+]
+html = [
+    "beautifulsoup4>=4.12,<5",
+]
+browser = [
+    "playwright>=1.45,<2",
+]
+google = [
+    "google-auth>=2.30,<3",
+    "google-api-python-client>=2.140,<3",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["optivance*", "scripts*", "integrations*", "adapters*", "evals*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

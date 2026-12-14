@@ -1,0 +1,42 @@
+{
+  "fixture_id": "F08",
+  "scenario": "Canonical conflicts",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "indexability", "title_contains": "canonical loop", "url_contains": "/page-a", "severity_in": ["High", "Critical"]},
+    {"category": "indexability", "title_contains": "canonical loop", "url_contains": "/page-b", "severity_in": ["High", "Critical"]},
+    {"category": "indexability", "title_contains": "sitemap url declares canonical", "url_contains": "/page-a", "severity_in": ["Medium", "High"]}
+  ],
+  "allowed_findings": [],
+  "expected_behavior": "Detect canonical conflicts where sitemap lists /page-a while /page-a canonicalizes to /page-b, and /page-b canonicalizes back to /page-a (loop).",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain"},
+      "body": "User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "headers": {"Content-Type": "application/xml"},
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>{base_url}/</loc></url><url><loc>{base_url}/page-a</loc></url></urlset>"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Canonical Conflict Home</title><meta name=\"description\" content=\"Home linking to canonical conflict pages.\"><link rel=\"canonical\" href=\"{base_url}/\"></head><body><h1>Home</h1><a href=\"/page-a\">Page A</a><a href=\"/page-b\">Page B</a></body></html>"
+    },
+    "/page-a": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Page A</title><meta name=\"description\" content=\"Page A canonicalized to Page B.\"><link rel=\"canonical\" href=\"{base_url}/page-b\"></head><body><h1>Page A</h1><a href=\"/page-b\">Page B</a></body></html>"
+    },
+    "/page-b": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Page B</title><meta name=\"description\" content=\"Page B canonicalized back to Page A.\"><link rel=\"canonical\" href=\"{base_url}/page-a\"></head><body><h1>Page B</h1><a href=\"/page-a\">Page A</a></body></html>"
+    }
+  }
+}

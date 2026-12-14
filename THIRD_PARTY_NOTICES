@@ -1,0 +1,47 @@
+# THIRD_PARTY_NOTICES
+
+**Project:** Optivance  
+**Project License:** MIT License (see `LICENSE`)  
+**Last Updated:** 2026-12-13 (Phase 2.2 Bootstrap)
+
+---
+
+## Clean-Room Policy Statement
+
+Optivance is an independently authored, clean-room MIT-licensed project. All source code, JSON schemas, tests, and documentation in this repository are original works written from official public standards and first-principles engineering.
+
+Optivance does **not** vendor, copy, or redistribute source code, prompt libraries, phrase lists, or documentation prose from external SEO/marketing skill repositories.
+
+---
+
+## Optional Third-Party Dependencies (Not Bundled in This Repository)
+
+The Tier 1 Optivance core requires **zero** third-party runtime dependencies (Python 3.11+ standard library only). Users who choose to install optional extras in `pyproject.toml` download the following packages directly from PyPI under their respective licenses:
+
+| Optional Extra | Package | Expected SPDX License (Verify on Install) | Purpose |
+|---|---|---|---|
+| `validation`, `dev` | `jsonschema` | `MIT` | Optional full JSON Schema Draft 2020-12 validation |
+| `dev` | `pytest` | `MIT` | Optional test runner (unittest also supported with zero deps) |
+| `html` | `beautifulsoup4` | `MIT` | Optional tolerant HTML parser (planned Phase 4) |
+| `browser` | `playwright` | `Apache-2.0` | Optional headless Chromium JS rendering (planned Phase 4) |
+| `google` | `google-auth`, `google-api-python-client` | `Apache-2.0` | Optional Google Search Console / GA4 API clients (planned Phase 7) |
+
+No third-party source code is vendored in this repository.
+
+---
+
+## Referenced Open Standards
+
+Optivance aligns with the following open specifications:
+- Agent Skills Specification (`https://agentskills.io/specification`)
+- JSON Schema Draft 2020-12 (`https://json-schema.org/draft/2020-12/schema`)
+- IETF RFC 9309 — Robots Exclusion Protocol (`https://www.rfc-editor.org/rfc/rfc9309`)
+- Sitemaps XML Protocol 0.9 (`https://www.sitemaps.org/protocol.html`)
+- Schema.org (`https://schema.org/`)
+- IndexNow (`https://www.indexnow.org/`)
+
+---
+
+## Phase 1 Research Acknowledgements (No Code or Prose Copied)
+
+During Phase 1 architectural research (2026-12-13), four public repositories were inspected strictly as read-only benchmarks for gap analysis (`coreyhaines31/marketingskills`, `AgriciDaniel/claude-seo`, `B12Labs/skills`, and `semrush/skills`). Zero code, prose, or templates were copied from any of them. See `research/phase-1/LICENSE_AUDIT.md` for full details.

@@ -1,0 +1,318 @@
+"""Fault-tolerant stdlib HTML signal extractor for Tier 1 technical SEO audits."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from html.parser import HTMLParser
+from urllib.parse import urljoin
+
+_LINK_HEADER_PART_RE = re.compile(r"<([^>]+)>\s*((?:;\s*[^,]+)*)")
+_LINK_PARAM_RE = re.compile(r';\s*([A-Za-z0-9_-]+)\s*=\s*(?:"([^"]*)"|([^\s;]+))')
+
+
+@dataclass(frozen=True)
+class ExtractedHeading:
+    level: int  # 1..6
+    text: str
+
+
+@dataclass(frozen=True)
+class ExtractedLink:
+    href: str
+    resolved_url: str | None
+    anchor_text: str
+    rel: tuple[str, ...]
+    is_nofollow: bool
+
+
+@dataclass(frozen=True)
+class ExtractedImage:
+    src: str
+    alt: str | None  # None = attribute missing; "" = explicit empty alt
+    width: str | None
+    height: str | None
+    loading: str | None
+
+
+@dataclass(frozen=True)
+class ExtractedMicrodataItem:
+    itemtype: str | None
+    properties: dict[str, list[str]]
+
+
+@dataclass
+class ExtractedHTML:
+    """All technical SEO signals extracted from a single HTML document."""
+
+    title: str | None = None
+    title_count: int = 0
+    meta_descriptions: list[str] = field(default_factory=list)
+    meta_robots: list[str] = field(default_factory=list)
+    viewport: str | None = None
+    html_lang: str | None = None
+    canonical_urls: list[str] = field(default_factory=list)
+    hreflang_links: list[tuple[str, str]] = field(default_factory=list)  # (hreflang, resolved_href)
+    open_graph: dict[str, str] = field(default_factory=dict)
+    twitter_cards: dict[str, str] = field(default_factory=dict)
+    headings: list[ExtractedHeading] = field(default_factory=list)
+    links: list[ExtractedLink] = field(default_factory=list)
+    images: list[ExtractedImage] = field(default_factory=list)
+    json_ld_blocks: list[str] = field(default_factory=list)
+    microdata_items: list[ExtractedMicrodataItem] = field(default_factory=list)
+    render_blocking_scripts: list[str] = field(default_factory=list)
+    render_blocking_stylesheets: list[str] = field(default_factory=list)
+    visible_text_sample: str = ""
+
+
+class _SEOHTMLParser(HTMLParser):
+    def __init__(self, base_url: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.base_url = base_url
+        self.result = ExtractedHTML()
+        self._in_head = False
+        self._in_title = False
+        self._title_buf: list[str] = []
+        self._heading_level: int | None = None
+        self._heading_buf: list[str] = []
+        self._in_anchor = False
+        self._anchor_attrs: dict[str, str] = {}
+        self._anchor_buf: list[str] = []
+        self._in_jsonld = False
+        self._jsonld_buf: list[str] = []
+        self._in_ignored_text = False
+        self._text_chunks: list[str] = []
+        self._text_len = 0
+        self._microdata_stack: list[tuple[int, ExtractedMicrodataItem]] = []
+        self._tag_depth = 0
+        self._active_itemprop: tuple[int, str, list[str]] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._tag_depth += 1
+        t = tag.lower()
+        attr_map = {k.lower(): (v if v is not None else "") for k, v in attrs}
+
+        if t == "head":
+            self._in_head = True
+        elif t == "html":
+            lang = attr_map.get("lang", "").strip()
+            if lang and not self.result.html_lang:
+                self.result.html_lang = lang
+        elif t == "base":
+            href = attr_map.get("href", "").strip()
+            if href:
+                self.base_url = urljoin(self.base_url, href)
+        elif t == "title":
+            self._in_title = True
+            self._title_buf = []
+            self.result.title_count += 1
+        elif t == "meta":
+            self._handle_meta(attr_map)
+        elif t == "link":
+            self._handle_link(attr_map)
+        elif t in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self._heading_level = int(t[1])
+            self._heading_buf = []
+        elif t == "a":
+            self._in_anchor = True
+            self._anchor_attrs = attr_map
+            self._anchor_buf = []
+        elif t == "img":
+            raw_alt = None
+            for k, v in attrs:
+                if k.lower() == "alt":
+                    raw_alt = v if v is not None else ""
+                    break
+            self.result.images.append(
+                ExtractedImage(
+                    src=attr_map.get("src", "").strip(),
+                    alt=raw_alt,
+                    width=attr_map.get("width", "").strip() or None,
+                    height=attr_map.get("height", "").strip() or None,
+                    loading=attr_map.get("loading", "").strip().lower() or None,
+                )
+            )
+        elif t == "script":
+            stype = attr_map.get("type", "").strip().lower().split(";", 1)[0]
+            if stype == "application/ld+json":
+                self._in_jsonld = True
+                self._jsonld_buf = []
+            else:
+                self._in_ignored_text = True
+                src = attr_map.get("src", "").strip()
+                if (
+                    self._in_head
+                    and src
+                    and "async" not in attr_map
+                    and "defer" not in attr_map
+                    and stype != "module"
+                ):
+                    self.result.render_blocking_scripts.append(src)
+        elif t in ("style", "noscript"):
+            self._in_ignored_text = True
+
+        # Basic Microdata extraction (itemscope / itemtype / itemprop)
+        if "itemscope" in attr_map:
+            item = ExtractedMicrodataItem(
+                itemtype=attr_map.get("itemtype", "").strip() or None,
+                properties={},
+            )
+            self._microdata_stack.append((self._tag_depth, item))
+            self.result.microdata_items.append(item)
+        if "itemprop" in attr_map and self._microdata_stack:
+            prop_name = attr_map["itemprop"].strip()
+            if prop_name:
+                val = (
+                    attr_map.get("content")
+                    or attr_map.get("href")
+                    or attr_map.get("src")
+                    or attr_map.get("datetime")
+                    or ""
+                ).strip()
+                if val:
+                    self._microdata_stack[-1][1].properties.setdefault(prop_name, []).append(val)
+                else:
+                    self._active_itemprop = (self._tag_depth, prop_name, [])
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "head":
+            self._in_head = False
+        elif t == "title" and self._in_title:
+            self._in_title = False
+            text = " ".join("".join(self._title_buf).split())
+            if self.result.title is None:
+                self.result.title = text
+        elif t in ("h1", "h2", "h3", "h4", "h5", "h6") and self._heading_level is not None:
+            text = " ".join("".join(self._heading_buf).split())
+            self.result.headings.append(ExtractedHeading(level=self._heading_level, text=text))
+            self._heading_level = None
+            self._heading_buf = []
+        elif t == "a" and self._in_anchor:
+            self._in_anchor = False
+            raw_href = self._anchor_attrs.get("href", "").strip()
+            rel_tokens = tuple(
+                tok.lower() for tok in self._anchor_attrs.get("rel", "").split() if tok
+            )
+            resolved: str | None = None
+            if raw_href and not raw_href.startswith(("#", "mailto:", "tel:", "javascript:", "data:")):
+                resolved = urljoin(self.base_url, raw_href)
+            anchor_text = " ".join("".join(self._anchor_buf).split())
+            self.result.links.append(
+                ExtractedLink(
+                    href=raw_href,
+                    resolved_url=resolved,
+                    anchor_text=anchor_text,
+                    rel=rel_tokens,
+                    is_nofollow="nofollow" in rel_tokens,
+                )
+            )
+            self._anchor_attrs = {}
+            self._anchor_buf = []
+        elif t == "script":
+            if self._in_jsonld:
+                self._in_jsonld = False
+                self.result.json_ld_blocks.append("".join(self._jsonld_buf).strip())
+                self._jsonld_buf = []
+            self._in_ignored_text = False
+        elif t in ("style", "noscript"):
+            self._in_ignored_text = False
+
+        if self._active_itemprop is not None and self._tag_depth <= self._active_itemprop[0]:
+            _, prop_name, buf = self._active_itemprop
+            val = " ".join("".join(buf).split())
+            if val and self._microdata_stack:
+                self._microdata_stack[-1][1].properties.setdefault(prop_name, []).append(val)
+            self._active_itemprop = None
+
+        while self._microdata_stack and self._tag_depth <= self._microdata_stack[-1][0]:
+            self._microdata_stack.pop()
+
+        self._tag_depth = max(0, self._tag_depth - 1)
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self._title_buf.append(data)
+        if self._heading_level is not None:
+            self._heading_buf.append(data)
+        if self._in_anchor:
+            self._anchor_buf.append(data)
+        if self._in_jsonld:
+            self._jsonld_buf.append(data)
+        if self._active_itemprop is not None:
+            self._active_itemprop[2].append(data)
+        if not self._in_head and not self._in_ignored_text and not self._in_jsonld and self._text_len < 4000:
+            cleaned = " ".join(data.split())
+            if cleaned:
+                self._text_chunks.append(cleaned)
+                self._text_len += len(cleaned) + 1
+
+    def _handle_meta(self, attr_map: dict[str, str]) -> None:
+        name = attr_map.get("name", "").strip().lower()
+        prop = attr_map.get("property", "").strip().lower()
+        content = attr_map.get("content", "").strip()
+
+        if name == "description":
+            self.result.meta_descriptions.append(content)
+        elif name in ("robots", "googlebot", "bingbot"):
+            if content:
+                for token in content.split(","):
+                    cleaned = token.strip().lower()
+                    if cleaned:
+                        self.result.meta_robots.append(
+                            cleaned if name == "robots" else f"{name}:{cleaned}"
+                        )
+        elif name == "viewport":
+            if content and self.result.viewport is None:
+                self.result.viewport = content
+        elif prop.startswith("og:") and content:
+            self.result.open_graph[prop] = content
+        elif name.startswith("twitter:") and content:
+            self.result.twitter_cards[name] = content
+
+    def _handle_link(self, attr_map: dict[str, str]) -> None:
+        rels = {r.lower() for r in attr_map.get("rel", "").split() if r}
+        href = attr_map.get("href", "").strip()
+        if "canonical" in rels and href:
+            self.result.canonical_urls.append(urljoin(self.base_url, href))
+        if "alternate" in rels and "hreflang" in attr_map and href:
+            hl = attr_map.get("hreflang", "").strip()
+            if hl:
+                self.result.hreflang_links.append((hl, urljoin(self.base_url, href)))
+        if "stylesheet" in rels and href and self._in_head:
+            media = attr_map.get("media", "").strip().lower()
+            if media in ("", "all", "screen"):
+                self.result.render_blocking_stylesheets.append(href)
+
+
+def extract_html_signals(html: str | bytes, *, base_url: str) -> ExtractedHTML:
+    """Extract technical SEO signals from HTML bytes or string using Python stdlib."""
+    text = html.decode("utf-8", errors="replace") if isinstance(html, bytes) else html
+    parser = _SEOHTMLParser(base_url=base_url)
+    parser.feed(text)
+    parser.close()
+    parser.result.visible_text_sample = " ".join(parser._text_chunks)[:4000]
+    return parser.result
+
+
+def parse_link_header(
+    header_values: list[str],
+    *,
+    base_url: str,
+) -> tuple[list[str], list[tuple[str, str]]]:
+    """Parse HTTP ``Link`` headers for ``rel=canonical`` and ``rel=alternate; hreflang=...``."""
+    canonicals: list[str] = []
+    hreflangs: list[tuple[str, str]] = []
+    for header in header_values:
+        for match in _LINK_HEADER_PART_RE.finditer(header):
+            target = urljoin(base_url, match.group(1).strip())
+            params_str = match.group(2) or ""
+            params: dict[str, str] = {}
+            for pm in _LINK_PARAM_RE.finditer(params_str):
+                params[pm.group(1).lower()] = (pm.group(2) or pm.group(3) or "").strip()
+            rels = {r.lower() for r in params.get("rel", "").split() if r}
+            if "canonical" in rels:
+                canonicals.append(target)
+            if "alternate" in rels and "hreflang" in params:
+                hreflangs.append((params["hreflang"], target))
+    return canonicals, hreflangs

@@ -1,0 +1,39 @@
+{
+  "fixture_id": "F10",
+  "scenario": "Broken internal/external links and assets",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "technical_seo", "title_contains": "404", "url_contains": "/missing-404", "severity_in": ["High", "Medium"]},
+    {"category": "internal_linking", "title_contains": "broken", "severity_in": ["Medium", "High"]},
+    {"category": "on_page", "title_contains": "alt", "severity_in": ["Medium", "Low"]}
+  ],
+  "allowed_findings": [
+    {
+      "category": "on_page",
+      "title_contains": "width and/or height",
+      "severity_in": ["Low", "Medium"],
+      "rationale": "The test <img src='/banner.png'> omits both alt and explicit width/height attributes."
+    }
+  ],
+  "expected_behavior": "Detect broken internal link returning HTTP 404 and image element missing alt attribute.",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain"},
+      "body": "User-agent: *\nAllow: /\n"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Broken Links Fixture</title><meta name=\"description\" content=\"Page with a broken internal link and missing alt.\"><link rel=\"canonical\" href=\"{base_url}/\"></head><body><h1>Broken Links Test</h1><img src=\"/banner.png\"><a href=\"/missing-404\">Broken Link</a></body></html>"
+    },
+    "/missing-404": {
+      "status": 404,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<html><body><h1>Not Found</h1></body></html>"
+    }
+  }
+}

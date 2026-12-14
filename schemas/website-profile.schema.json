@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optivance.dev/schemas/website-profile.schema.json",
+  "title": "WebsiteProfile",
+  "description": "Canonical website profile metadata describing target site architecture, locales, and connected providers.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "website_url",
+    "website_type",
+    "observed_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Semantic version of the WebsiteProfile contract."
+    },
+    "website_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Primary root URL of the target website."
+    },
+    "canonical_host": {
+      "type": "string",
+      "description": "Preferred canonical hostname for the website."
+    },
+    "website_type": {
+      "type": "string",
+      "enum": [
+        "saas",
+        "ecommerce",
+        "publisher",
+        "local_business",
+        "documentation",
+        "marketplace",
+        "agency",
+        "portfolio",
+        "hybrid",
+        "unknown"
+      ],
+      "description": "Primary business and structural archetype of the website."
+    },
+    "cms_or_framework": {
+      "type": "string",
+      "description": "Detected or declared CMS or web framework."
+    },
+    "rendering_model": {
+      "type": "string",
+      "enum": [
+        "static",
+        "ssr",
+        "hybrid",
+        "csr_spa",
+        "unknown"
+      ],
+      "description": "Primary HTML rendering architecture."
+    },
+    "primary_language": {
+      "type": "string",
+      "description": "BCP 47 language tag (e.g. en, en-US, fr)."
+    },
+    "additional_languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Additional BCP 47 language tags served by the site."
+    },
+    "target_markets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "ISO 3166-1 alpha-2 country codes."
+      },
+      "description": "Target geographic markets."
+    },
+    "sitemap_locations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "Discovered or declared XML sitemap URLs."
+    },
+    "robots_txt_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL of the site's robots.txt resource."
+    },
+    "known_integrations": {
+      "type": "array",
+      "description": "Status of connected or optional external data providers.",
+      "items": {
+        "type": "object",
+        "required": [
+          "provider",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "export_only",
+              "unavailable",
+              "unconfigured"
+            ]
+          },
+          "access_level": {
+            "type": "string",
+            "enum": [
+              "read_only",
+              "read_write",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "business_goals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Declared organic growth and search goals."
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp when this profile was observed."
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Optional free-form extension metadata."
+    }
+  }
+}

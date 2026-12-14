@@ -1,0 +1,18 @@
+# Optivance — Phase 3 Security Claims Verification Matrix
+
+**Date:** 2026-12-13
+
+| Security Claim | Enforcing Code | Direct Test Evidence | Audit Verdict |
+|---|---|---|---|
+| Outbound sockets connect strictly to validated `pinned_ip` with zero second DNS lookup | `scripts/core/http_client.py` (`_default_open_pinned_socket`, `_PinnedHTTPConnection`, `_PinnedHTTPSConnection`) | `test_dns_rebinding_defeated_by_socket_level_pinning` (patches `socket.getaddrinfo` to fail on any second lookup) | **VERIFIED** |
+| All `A` and `AAAA` answers classified; mixed public+private rejected | `scripts/core/url_safety.py` (`resolve_public_addresses`, `classify_ip_address`) | `test_mixed_public_and_private_dns_answers_rejected`, `test_ipv4_special_and_non_public_ranges_blocked`, `test_ipv6_special_transition_and_mapped_ranges_blocked` | **VERIFIED** |
+| IPv4 and IPv6 socket address tuples handled accurately | `scripts/core/http_client.py` (`_default_open_pinned_socket` 2-tuple IPv4 / 4-tuple IPv6) | `test_connect_timeout_and_total_deadline_and_ipv6_socket_tuple`, `test_local_targets_real_socket_and_never_applies_to_redirects` | **VERIFIED** |
+| Ambient proxy env vars cannot bypass transport | `scripts/core/http_client.py` (raw `socket.socket` + `http.client` ignores proxy env) | `test_proxy_environment_variables_completely_ignored` (upper & lower `HTTP_PROXY`/`HTTPS_PROXY`/`ALL_PROXY`/`NO_PROXY`) | **VERIFIED** |
+| TLS SNI, X.509 cert + hostname verification, and fail-closed cleanup | `scripts/core/http_client.py` (`_PinnedHTTPSConnection`) | `test_real_openssl_tls_handshake_sni_hostname_mismatch_and_untrusted_ca`, `test_insecure_custom_ssl_context_rejected_fail_closed` | **VERIFIED (Live OpenSSL E2E)** |
+| Manual hop-by-hop redirect revalidation, loop protection, HTTPS downgrade block, cross-origin credential stripping | `scripts/core/http_client.py`, `scripts/core/url_safety.py` (`validate_redirect_target`) | `test_redirects_cross_origin_credential_stripping_ssrf_and_loops`, `test_redirect_revalidation_and_downgrade_protection` | **VERIFIED** |
+| Streaming response size caps, conflicting/lying `Content-Length`, timeouts, deadlines | `scripts/core/http_client.py` (`_execute_single_hop`) | `test_response_limits_truncation_timeouts_and_shared_budgets`, `test_raw_tcp_edge_cases_chunked_missing_cl_lying_cl_malformed_and_close` | **VERIFIED** (DNS syscall blocking caveat in `DNS_TIMEOUT_REVIEW.md`) |
+| Shared non-resetting execution budgets across clients & redirects | `scripts/core/budgets.py` (`ExecutionBudget`) | `test_total_request_and_per_host_budgets_enforced`, `test_byte_redirect_time_and_pacing_budgets`, `test_response_limits_truncation_timeouts_and_shared_budgets` | **VERIFIED** |
+| Origin-isolated, credential-safe bounded cache | `scripts/core/cache.py` (`SafeResponseCache`) | `test_ttl_expiration_and_lru_eviction`, `test_origin_isolation_and_method_separation`, `test_credentials_and_non_cacheable_responses_excluded`, `test_malformed_disk_cache_entries_handled_safely`, `test_tls_e2e.py` | **VERIFIED (Hardened in audit)** |
+| Untrusted content isolation & secret redaction | `scripts/core/trust_boundaries.py`, `scripts/core/redaction.py` | `test_trust_and_redaction.py`, `test_security_fixtures.py`, `test_tls_e2e.py` | **VERIFIED (Hardened in audit)** |
+| Epistemic ceilings & 4-mode `AuditGate` | `scripts/core/verify_findings.py`, `scripts/core/audit_gate.py`, `scripts/core/contracts.py` | `test_audit_gate.py`, `test_contracts.py` | **VERIFIED (Hardened in audit)** |
+| Zero mandatory third-party dependencies | `pyproject.toml`, `scripts/core/license_guard.py` | Clean `python -m venv --without-pip` run (81/81 stdlib tests + 59/59 security tests passed) | **VERIFIED** |

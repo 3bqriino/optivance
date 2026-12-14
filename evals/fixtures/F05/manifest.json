@@ -1,0 +1,32 @@
+{
+  "fixture_id": "F05",
+  "scenario": "Multilingual and hreflang defects",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "international", "title_contains": "invalid hreflang", "severity_in": ["High", "Medium"]},
+    {"category": "international", "title_contains": "reciprocal hreflang", "severity_in": ["Medium", "High"]},
+    {"category": "international", "title_contains": "self-referencing hreflang", "severity_in": ["Medium", "Low"]}
+  ],
+  "allowed_findings": [],
+  "expected_behavior": "Detect invalid hreflang language-region tags and missing reciprocal return links between /en and /ar.",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain"},
+      "body": "User-agent: *\nAllow: /\n"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>English Home</title><meta name=\"description\" content=\"English page with broken hreflang.\"><link rel=\"canonical\" href=\"{base_url}/\"><link rel=\"alternate\" hreflang=\"ar-EG\" href=\"{base_url}/ar\"><link rel=\"alternate\" hreflang=\"invalid_code_123\" href=\"{base_url}/bad\"></head><body><h1>English Home</h1><a href=\"/ar\">Arabic Version</a></body></html>"
+    },
+    "/ar": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"ar\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>الصفحة الرئيسية</title><meta name=\"description\" content=\"نسخة عربية بدون رابط hreflang متبادل.\"><link rel=\"canonical\" href=\"{base_url}/ar\"></head><body><h1>الصفحة الرئيسية</h1><a href=\"/\">English</a></body></html>"
+    }
+  }
+}

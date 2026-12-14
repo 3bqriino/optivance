@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optivance.dev/schemas/url-inventory.schema.json",
+  "title": "UrlInventoryRecord",
+  "description": "Normalized per-URL discovery, crawlability, and indexability record. Crawlability and indexability are strictly independent (ADR-004).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "url",
+    "discovery_source",
+    "http_status",
+    "crawlability",
+    "indexability",
+    "last_observed_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Semantic version of the UrlInventoryRecord contract."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Requested URL."
+    },
+    "final_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Final destination URL after following redirects."
+    },
+    "discovery_source": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "seed",
+          "sitemap",
+          "internal_link",
+          "gsc",
+          "analytics",
+          "user_supplied",
+          "redirect_target"
+        ]
+      },
+      "description": "Sources through which this URL was discovered."
+    },
+    "http_status": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 100,
+      "maximum": 599,
+      "description": "Observed HTTP status code, or null if not fetched or unreachable."
+    },
+    "redirect_chain": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "Ordered sequence of redirect hop URLs encountered."
+    },
+    "canonical_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri",
+      "description": "Observed canonical target URL, or null if absent."
+    },
+    "robots_directives": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Raw crawl and indexation directives observed for this URL.",
+      "properties": {
+        "robots_txt_allowed": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether robots.txt permits crawling this URL (null if unknown)."
+        },
+        "meta_robots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Directives parsed from HTML <meta name='robots'> tags."
+        },
+        "x_robots_tag": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Directives parsed from HTTP X-Robots-Tag headers."
+        }
+      }
+    },
+    "crawlability": {
+      "type": "string",
+      "enum": [
+        "crawlable",
+        "blocked_by_robots",
+        "unreachable",
+        "redirected",
+        "error",
+        "unknown"
+      ],
+      "description": "Whether a compliant crawler can fetch this URL (independent of indexability)."
+    },
+    "indexability": {
+      "type": "string",
+      "enum": [
+        "indexable",
+        "noindex",
+        "canonicalized_elsewhere",
+        "non_200",
+        "unknown"
+      ],
+      "description": "Observed indexing eligibility (strictly separate from robots.txt crawlability per ADR-004)."
+    },
+    "crawl_depth": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Minimum click depth from seed URL, or null if not crawled."
+    },
+    "inbound_internal_links": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Count of observed internal links pointing to this URL."
+    },
+    "content_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Deterministic hash of normalized page content, or null."
+    },
+    "rendered_dom_checked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether a JavaScript-rendered DOM inspection was performed."
+    },
+    "gsc_index_verdict": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional Google Search Console URL Inspection index verdict."
+    },
+    "last_observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp when this URL record was last observed."
+    }
+  }
+}

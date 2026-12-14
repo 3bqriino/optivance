@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://optivance.dev/schemas/action-plan.schema.json",
+  "title": "ActionPlanItem",
+  "description": "Approval-gated remediation item linked to verified SeoFinding IDs with explicit validation and rollback procedures.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "action_id",
+    "related_finding_ids",
+    "objective",
+    "proposed_changes",
+    "risk",
+    "approval_required",
+    "validation_procedure",
+    "rollback_instructions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Semantic version of the ActionPlanItem contract."
+    },
+    "action_id": {
+      "type": "string",
+      "pattern": "^ACT-[0-9]{4,}$",
+      "description": "Stable action identifier (e.g. ACT-0001)."
+    },
+    "related_finding_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "One or more SeoFinding IDs addressed by this action."
+    },
+    "objective": {
+      "type": "string",
+      "description": "Clear statement of what this action accomplishes."
+    },
+    "proposed_changes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Concrete itemized changes to be reviewed before execution.",
+      "items": {
+        "type": "object",
+        "required": [
+          "target",
+          "operation",
+          "summary"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "create",
+              "modify",
+              "delete",
+              "redirect",
+              "configure",
+              "publish"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "dry_run_diff": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Action IDs or prerequisites that must complete first."
+    },
+    "priority_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Internal decision-support score only; NOT a traffic/ranking forecast."
+    },
+    "risk": {
+      "type": "string",
+      "enum": [
+        "Low",
+        "Medium",
+        "High"
+      ]
+    },
+    "approval_required": {
+      "type": "boolean",
+      "description": "Whether explicit human approval is required prior to execution."
+    },
+    "approval_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "not_required"
+      ]
+    },
+    "validation_procedure": {
+      "type": "string",
+      "description": "Post-change verification steps."
+    },
+    "rollback_instructions": {
+      "type": "string",
+      "description": "Exact, testable steps to revert this change."
+    },
+    "backup_reference": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Git commit SHA or backup path created prior to mutation."
+    }
+  }
+}

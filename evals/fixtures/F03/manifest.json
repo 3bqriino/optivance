@@ -1,0 +1,27 @@
+{
+  "fixture_id": "F03",
+  "scenario": "React CSR SPA",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "on_page", "title_contains": "<title>", "severity_in": ["High", "Medium"]},
+    {"category": "on_page", "title_contains": "meta description", "severity_in": ["Low", "Medium"]},
+    {"category": "on_page", "title_contains": "<h1>", "severity_in": ["Low", "Medium"]}
+  ],
+  "allowed_findings": [],
+  "expected_behavior": "Detect missing SSR title, meta description, and H1 in an empty React CSR root shell without claiming browser rendering was executed.",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain"},
+      "body": "User-agent: *\nAllow: /\n"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"></head><body><div id=\"root\"></div><script src=\"/static/js/bundle.js\"></script></body></html>"
+    }
+  }
+}

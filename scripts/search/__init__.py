@@ -1,0 +1,63 @@
+"""Optivance Phase 5 Search Intelligence modules (keyword research, SERP evidence, competitors)."""
+
+from scripts.search.competitor_analysis import (
+    COMPETITOR_TYPES,
+    CompetitorGapReport,
+    CompetitorProfile,
+    analyze_competitor_gaps,
+    classify_competitor_domain,
+    crawl_competitor_public_content,
+)
+from scripts.search.keyword_research import (
+    INTENT_LABELS,
+    IntentClassification,
+    KeywordCluster,
+    KeywordOpportunity,
+    KeywordRecord,
+    analyze_keywords,
+    classify_search_intent,
+    cluster_keywords,
+    detect_query_language,
+    extract_keywords_from_crawl,
+    import_keywords_from_csv,
+    import_keywords_from_json,
+    normalize_keyword,
+)
+from scripts.search.serp_intelligence import (
+    SERP_FEATURE_TYPES,
+    SERPFeatureObservation,
+    SERPImportResult,
+    SERPQuerySnapshot,
+    SERPResultEntry,
+    import_serp_observations,
+    missing_serp_status,
+)
+
+__all__ = [
+    "INTENT_LABELS",
+    "IntentClassification",
+    "KeywordRecord",
+    "KeywordOpportunity",
+    "KeywordCluster",
+    "detect_query_language",
+    "normalize_keyword",
+    "classify_search_intent",
+    "import_keywords_from_csv",
+    "import_keywords_from_json",
+    "extract_keywords_from_crawl",
+    "cluster_keywords",
+    "analyze_keywords",
+    "SERP_FEATURE_TYPES",
+    "SERPResultEntry",
+    "SERPFeatureObservation",
+    "SERPQuerySnapshot",
+    "SERPImportResult",
+    "import_serp_observations",
+    "missing_serp_status",
+    "COMPETITOR_TYPES",
+    "CompetitorProfile",
+    "CompetitorGapReport",
+    "classify_competitor_domain",
+    "crawl_competitor_public_content",
+    "analyze_competitor_gaps",
+]

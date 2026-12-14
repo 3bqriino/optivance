@@ -1,0 +1,41 @@
+{
+  "fixture_id": "F14",
+  "scenario": "Redirect chains and loops",
+  "mode": "redirect_trace",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "redirects", "title_contains": "redirect chain", "severity_in": ["Medium", "High"]},
+    {"category": "redirects", "title_contains": "redirect loop", "severity_in": ["High", "Critical"]}
+  ],
+  "allowed_findings": [],
+  "expected_behavior": "Trace a 2-hop redirect chain (/hop1 -> /hop2 -> /final) and safely abort a redirect loop (/loop-a -> /loop-b -> /loop-a) via Phase 3 SafeHTTPClient without weakening SSRF redirect protections.",
+  "routes": {
+    "/hop1": {
+      "status": 301,
+      "headers": {"Location": "http://fixture-f14.example/hop2"},
+      "body": ""
+    },
+    "/hop2": {
+      "status": 301,
+      "headers": {"Location": "http://fixture-f14.example/final"},
+      "body": ""
+    },
+    "/final": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><title>Final Destination</title></head><body><h1>Final</h1></body></html>"
+    },
+    "/loop-a": {
+      "status": 302,
+      "headers": {"Location": "http://fixture-f14.example/loop-b"},
+      "body": ""
+    },
+    "/loop-b": {
+      "status": 302,
+      "headers": {"Location": "http://fixture-f14.example/loop-a"},
+      "body": ""
+    }
+  }
+}

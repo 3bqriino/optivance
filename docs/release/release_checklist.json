@@ -1,0 +1,19 @@
+{
+  "project": "optivance",
+  "release_candidate": "v1.0.0-rc.1",
+  "pep440_version": "1.0.0rc1",
+  "publication_status": "NOT_PUBLISHED",
+  "items": [
+    {"id": "RC-01", "category": "completed_locally", "done": true, "title": "Full strict test suite (149/149) and zero-dep venv suite (142 passed, 7 optional skipped)"},
+    {"id": "RC-02", "category": "completed_locally", "done": true, "title": "All 16 local ground-truth benchmarks F01-F16 verified with 1-to-1 precision and real AuditGate verification"},
+    {"id": "RC-03", "category": "completed_locally", "done": true, "title": "Held-out routing eval (97.78%) and 4 thin agent adapters local contract validation"},
+    {"id": "RC-04", "category": "completed_locally", "done": true, "title": "Repository hygiene (.gitignore, .gitattributes, .editorconfig, .github templates & CI)"},
+    {"id": "RC-05", "category": "completed_locally", "done": true, "title": "README, Installation, Quick Start, Architecture, Limitations, and Release Notes drafted"},
+    {"id": "RC-06", "category": "completed_locally", "done": true, "title": "Branding brief, launch drafts (EN + Egyptian Arabic), and landing page brief prepared"},
+    {"id": "RC-07", "category": "completed_locally", "done": true, "title": "License guard, secret scan, privacy scan, strict Skill validator, and RC ZIP extraction verified"},
+    {"id": "RC-08", "category": "requires_owner_authorization", "done": false, "title": "Initialize Git repo / connect remote and replace OWNER_PLACEHOLDER URLs"},
+    {"id": "RC-09", "category": "verified_against_remote", "done": false, "title": "Run GitHub Actions CI matrix on Python 3.11, 3.12, and 3.13"},
+    {"id": "RC-10", "category": "reserved_for_branding", "done": false, "title": "Approve logo concept, color tokens, typography, and generate final SVG/PNG brand assets"},
+    {"id": "RC-11", "category": "reserved_for_public_launch", "done": false, "title": "Switch repository visibility to public, create GitHub Release, and publish selected launch announcements"}
+  ]
+}

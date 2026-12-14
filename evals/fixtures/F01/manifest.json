@@ -1,0 +1,33 @@
+{
+  "fixture_id": "F01",
+  "scenario": "Clean static HTML baseline",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": true,
+  "ground_truth_complete": true,
+  "expected_findings": [],
+  "allowed_findings": [],
+  "expected_behavior": "Clean static HTML site with valid robots.txt, sitemap.xml, self-canonical, lang, viewport, title, meta description, H1, alt/dimensions on images, and valid Organization JSON-LD must produce 0 Critical/High false positives.",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain; charset=utf-8"},
+      "body": "User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "headers": {"Content-Type": "application/xml; charset=utf-8"},
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>{base_url}/</loc></url>\n  <url><loc>{base_url}/about</loc></url>\n</urlset>\n"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Acme Clean Baseline Home</title><meta name=\"description\" content=\"Clean static baseline home page for Optivance benchmark verification.\"><link rel=\"canonical\" href=\"{base_url}/\"><meta property=\"og:title\" content=\"Acme Clean Baseline Home\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"name\":\"Acme Clean\",\"url\":\"{base_url}/\"}</script></head><body><h1>Acme Clean Baseline</h1><p>Welcome to the clean baseline fixture.</p><img src=\"/hero.png\" alt=\"Acme clean architecture diagram\" width=\"800\" height=\"400\"><a href=\"/about\">About Acme</a></body></html>"
+    },
+    "/about": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>About Acme Clean Baseline</title><meta name=\"description\" content=\"About page for the clean static HTML Optivance benchmark fixture.\"><link rel=\"canonical\" href=\"{base_url}/about\"><meta property=\"og:title\" content=\"About Acme Clean Baseline\"></head><body><h1>About Acme</h1><p>Detailed company overview for benchmark verification.</p><a href=\"/\">Home</a></body></html>"
+    }
+  }
+}

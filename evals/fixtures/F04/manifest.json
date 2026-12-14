@@ -1,0 +1,35 @@
+{
+  "fixture_id": "F04",
+  "scenario": "JavaScript navigation and hydration",
+  "mode": "http_audit",
+  "synthetic_only": true,
+  "forbidden_critical_high_fp": false,
+  "ground_truth_complete": true,
+  "expected_findings": [
+    {"category": "internal_linking", "title_contains": "orphan", "url_contains": "/hydrated-feature", "severity_in": ["Low", "Medium"]}
+  ],
+  "allowed_findings": [],
+  "expected_behavior": "Detect that pages only reachable via JS onclick/button navigation (and listed in sitemap) appear as orphan_candidate in HTML crawl.",
+  "routes": {
+    "/robots.txt": {
+      "status": 200,
+      "headers": {"Content-Type": "text/plain"},
+      "body": "User-agent: *\nAllow: /\nSitemap: {base_url}/sitemap.xml\n"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "headers": {"Content-Type": "application/xml"},
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>{base_url}/</loc></url><url><loc>{base_url}/hydrated-feature</loc></url></urlset>"
+    },
+    "/": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>JS Navigation Home</title><meta name=\"description\" content=\"Home using button onclick navigation instead of crawlable links.\"><link rel=\"canonical\" href=\"{base_url}/\"></head><body><h1>JS Navigation</h1><button onclick=\"window.location='/hydrated-feature'\">Go to Feature</button><a href=\"javascript:void(0)\">Fake Link</a></body></html>"
+    },
+    "/hydrated-feature": {
+      "status": 200,
+      "headers": {"Content-Type": "text/html; charset=utf-8"},
+      "body": "<!doctype html><html lang=\"en\"><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Hydrated Feature Page</title><meta name=\"description\" content=\"Feature page only linked via JS.\"><link rel=\"canonical\" href=\"{base_url}/hydrated-feature\"></head><body><h1>Hydrated Feature</h1><p>Content exists on server but has no HTML inbound link.</p></body></html>"
+    }
+  }
+}
