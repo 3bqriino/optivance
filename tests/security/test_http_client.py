@@ -406,6 +406,9 @@ class TestSafeHTTPClientAndSSRFDefense(unittest.TestCase):
         created_socks: list[socket.socket] = []
 
         class _RejectingSSLContext:
+            check_hostname = True
+            verify_mode = ssl.CERT_REQUIRED
+
             def wrap_socket(self, sock: socket.socket, *, server_hostname: str):
                 seen_sni.append(server_hostname)
                 raise ssl.SSLCertVerificationError("hostname mismatch / untrusted cert")
