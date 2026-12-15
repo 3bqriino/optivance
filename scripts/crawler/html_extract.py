@@ -19,6 +19,15 @@ _BLOCK_BREAK_TAGS: frozenset[str] = frozenset(
         "th", "thead", "tr", "ul",
     }
 )
+# HTML void elements never receive an end tag, so they must not change the open-tag
+# depth. Counting them leaves the depth too high, and a hidden or ignored region that
+# contains one (e.g. an <input> inside a hidden modal) never closes.
+_VOID_TAGS: frozenset[str] = frozenset(
+    {
+        "area", "base", "br", "col", "embed", "hr", "img", "input", "keygen", "link",
+        "meta", "param", "source", "track", "wbr",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -103,13 +112,18 @@ class _SEOHTMLParser(HTMLParser):
         self._active_itemprop: tuple[int, str, list[str]] | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        self._tag_depth += 1
         t = tag.lower()
+        is_void = t in _VOID_TAGS
+        if not is_void:
+            self._tag_depth += 1
         attr_map = {k.lower(): (v if v is not None else "") for k, v in attrs}
 
         if t in _BLOCK_BREAK_TAGS:
             self._prev_ended_in_word = False
-        if "hidden" in attr_map or attr_map.get("aria-hidden", "").strip().lower() == "true":
+        # A hidden void element has no content to hide, and no end tag to close the region.
+        if not is_void and (
+            "hidden" in attr_map or attr_map.get("aria-hidden", "").strip().lower() == "true"
+        ):
             if self._hidden_depth == 0:
                 self._hidden_depth = self._tag_depth
             self._prev_ended_in_word = False
@@ -196,11 +210,22 @@ class _SEOHTMLParser(HTMLParser):
                 ).strip()
                 if val:
                     self._microdata_stack[-1][1].properties.setdefault(prop_name, []).append(val)
-                else:
+                elif not is_void:
                     self._active_itemprop = (self._tag_depth, prop_name, [])
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        # "<br/>" or "<div/>": a void element only opens; any other element opens and closes.
+        self.handle_starttag(tag, attrs)
+        if tag.lower() not in _VOID_TAGS:
+            self.handle_endtag(tag)
 
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
+        if t in _VOID_TAGS:
+            # Stray end tags such as "</br>" or "</input>" never opened a level.
+            if t in _BLOCK_BREAK_TAGS:
+                self._prev_ended_in_word = False
+            return
         if t == "head":
             self._in_head = False
         elif t == "title" and self._in_title:
