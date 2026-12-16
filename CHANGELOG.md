@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 - **`--sitemap`, `--max-depth`, `--max-seconds` for `content audit` and `geo analyze`:** sitemap page URLs seed the crawl, so pages linked only from deep pagination are analyzed. Defaults (`--max-depth 2`, `--max-seconds 120`) keep the previous behaviour.
+  - `--sitemap` must be on the target origin, and nested sitemaps on other origins are skipped (`discover_sitemaps_from_url(..., allowed_origins=...)`).
+  - At most 20 sitemap files and `--max-pages` seed URLs are used (with their `lastmod`); fetch failures, truncation and warnings are reported under `sitemap_seeding` in the JSON output.
+  - `--max-depth` must be >= 0 and `--max-seconds` a finite number > 0.
 
 ## [1.0.0-rc.2] — Real-World Validation Remediation
 
