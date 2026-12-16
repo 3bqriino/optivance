@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 from scripts.core.errors import BudgetExceededError, HttpClientError, URLValidationError
 from scripts.core.http_client import SafeHTTPClient
@@ -39,6 +40,7 @@ def discover_sitemaps_from_url(
     max_bytes_per_sitemap: int = MAX_SITEMAP_BYTES,
     max_urls_per_sitemap: int = MAX_SITEMAP_URLS,
     allow_gzip: bool = True,
+    allowed_origins: frozenset[str] | set[str] | None = None,
 ) -> SitemapDiscoveryResult:
     """Fetch and recursively traverse sitemaps/indexes exclusively through ``SafeHTTPClient``."""
     result = SitemapDiscoveryResult()
@@ -102,7 +104,23 @@ def discover_sitemaps_from_url(
             result.entries.extend(parsed.urls)
         elif parsed.kind == "sitemapindex":
             for child in parsed.child_sitemaps:
+                if allowed_origins is not None and url_origin(child.loc) not in allowed_origins:
+                    result.warnings.append(
+                        f"Skipped nested sitemap '{child.loc}' outside the allowed origin(s)."
+                    )
+                    continue
                 if child.loc not in visited:
                     queue.append((child.loc, depth + 1))
 
     return result
+
+
+def url_origin(url: str) -> str:
+    """Lower-cased scheme://host[:port] of ``url`` ("" when it cannot be parsed)."""
+    try:
+        parts = urlsplit(url.strip())
+    except ValueError:
+        return ""
+    if not parts.scheme or not parts.netloc:
+        return ""
+    return f"{parts.scheme.lower()}://{parts.netloc.lower()}"

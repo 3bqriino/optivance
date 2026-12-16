@@ -4,6 +4,17 @@ All notable changes to **Optivance** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **Void elements in hidden regions (word count):** `scripts/crawler/html_extract.py` no longer counts HTML void elements (`input`, `img`, `br`, `meta`, …) as open tags. A `hidden`/`aria-hidden` region containing one (such as a hidden search modal with an `<input>`) previously never closed, so every word after it was dropped; real articles of ~2,000 words were reported as 69.
+
+### Added
+- **`--sitemap`, `--max-depth`, `--max-seconds` for `content audit` and `geo analyze`:** sitemap page URLs seed the crawl, so pages linked only from deep pagination are analyzed. Defaults (`--max-depth 2`, `--max-seconds 120`) keep the previous behaviour.
+  - `--sitemap` must be on the target origin, and nested sitemaps on other origins are skipped (`discover_sitemaps_from_url(..., allowed_origins=...)`).
+  - At most 20 sitemap files and `--max-pages` seed URLs are used (with their `lastmod`); fetch failures, truncation and warnings are reported under `sitemap_seeding` in the JSON output.
+  - `--max-depth` must be >= 0 and `--max-seconds` a finite number > 0.
+
 ## [1.0.0-rc.2] — Real-World Validation Remediation
 
 ### Fixed
