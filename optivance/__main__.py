@@ -19,6 +19,7 @@ from scripts.core.http_client import DEFAULT_USER_AGENT, SafeHTTPClient
 from scripts.core.serialization import dumps_deterministic
 from scripts.core.url_safety import build_scoped_local_target
 from scripts.crawler.crawl_site import CrawlConfig, crawl_site
+from scripts.discovery.sitemap_index import discover_sitemaps_from_url
 from scripts.growth.distribution import REPURPOSE_FORMATS, repurpose_content
 from scripts.growth.experiments import GrowthExperiment
 from scripts.growth.link_pr import discover_link_opportunities, generate_pr_angles
@@ -75,6 +76,49 @@ def _make_client(
         allow_local_targets=allow_local_targets,
         local_targets_env=local_env,
     )
+
+
+def _add_crawl_reach_args(p: argparse.ArgumentParser) -> None:
+    """Shared reach controls for the content and GEO crawls (defaults keep the old behaviour)."""
+    p.add_argument(
+        "--sitemap",
+        action="append",
+        default=[],
+        help="XML sitemap (or sitemap index) URL whose page URLs seed the crawl; repeatable.",
+    )
+    p.add_argument("--max-depth", type=int, default=2)
+    p.add_argument("--max-seconds", type=float, default=120.0)
+
+
+def _crawl_for_analysis(args: argparse.Namespace):
+    """Bounded crawl for content/GEO analysis, optionally seeded from XML sitemaps.
+
+    Without --sitemap a BFS from the seed URL at depth 2 misses pages that are only linked
+    from deep pagination; sitemap seeding lets the crawl reach every listed page within
+    --max-pages.
+    """
+    client = _make_client(
+        max_requests=max(50, args.max_pages * 2 + 10 * len(args.sitemap)),
+        max_seconds=args.max_seconds,
+        allow_local_targets=args.allow_local_targets,
+        seed_url=args.url,
+    )
+    sitemap_page_urls: list[str] = []
+    if args.sitemap:
+        sm = discover_sitemaps_from_url(list(args.sitemap), http_client=client)
+        sitemap_page_urls = [e.loc for e in sm.entries]
+    crawl = crawl_site(
+        args.url,
+        http_client=client,
+        config=CrawlConfig(max_pages=args.max_pages, max_depth=args.max_depth),
+        sitemap_urls=sitemap_page_urls or None,
+    )
+    if crawl.seed_policy_blocked:
+        raise URLValidationError(
+            f"Seed URL was blocked by safety policy ({crawl.seed_block_reason}); 0 pages fetched.",
+            reason=str(crawl.seed_block_reason or "policy_blocked"),
+        )
+    return crawl
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -136,6 +180,7 @@ def build_parser() -> argparse.ArgumentParser:
     cnt_aud.add_argument("url", help="Target website URL.")
     cnt_aud.add_argument("--max-pages", type=int, default=25)
     cnt_aud.add_argument("--allow-local-targets", action="store_true")
+    _add_crawl_reach_args(cnt_aud)
     cnt_aud.add_argument("--output", type=str, default=None)
 
     cnt_br = cnt_sub.add_parser("brief", help="Generate a structured, original content brief.")
@@ -151,6 +196,7 @@ def build_parser() -> argparse.ArgumentParser:
     geo_an.add_argument("url", help="Target website URL.")
     geo_an.add_argument("--max-pages", type=int, default=25)
     geo_an.add_argument("--allow-local-targets", action="store_true")
+    _add_crawl_reach_args(geo_an)
     geo_an.add_argument("--output", type=str, default=None)
 
     geo_imp = geo_sub.add_parser("import-citations", help="Import externally observed AI citation JSON records.")
@@ -385,22 +431,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "content" and args.content_action == "audit":
-            client = _make_client(
-                max_requests=max(50, args.max_pages * 2),
-                max_seconds=120.0,
-                allow_local_targets=args.allow_local_targets,
-                seed_url=args.url,
-            )
-            crawl = crawl_site(
-                args.url,
-                http_client=client,
-                config=CrawlConfig(max_pages=args.max_pages, max_depth=2),
-            )
-            if crawl.seed_policy_blocked:
-                raise URLValidationError(
-                    f"Seed URL was blocked by safety policy ({crawl.seed_block_reason}); 0 pages fetched.",
-                    reason=str(crawl.seed_block_reason or "policy_blocked"),
-                )
+            crawl = _crawl_for_analysis(args)
             res = audit_content(crawl)
             _write_output(dumps_deterministic(res, indent=2) + "\n", args.output)
             return 0
@@ -427,22 +458,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "geo" and args.geo_action == "analyze":
-            client = _make_client(
-                max_requests=max(50, args.max_pages * 2),
-                max_seconds=120.0,
-                allow_local_targets=args.allow_local_targets,
-                seed_url=args.url,
-            )
-            crawl = crawl_site(
-                args.url,
-                http_client=client,
-                config=CrawlConfig(max_pages=args.max_pages, max_depth=2),
-            )
-            if crawl.seed_policy_blocked:
-                raise URLValidationError(
-                    f"Seed URL was blocked by safety policy ({crawl.seed_block_reason}); 0 pages fetched.",
-                    reason=str(crawl.seed_block_reason or "policy_blocked"),
-                )
+            crawl = _crawl_for_analysis(args)
             geo = analyze_geo_readiness(crawl)
             _write_output(dumps_deterministic(geo.to_dict(), indent=2) + "\n", args.output)
             return 0

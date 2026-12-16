@@ -118,6 +118,7 @@ python -m optivance audit http://127.0.0.1:8080/ --allow-local-targets --format 
 
 # تدقيق المحتوى (إحصاء كلمات الصفحة الكاملة) وتحليل GEO/AEO وتقرير الفرص الموحد
 python -m optivance content audit https://example.com --max-pages 20
+python -m optivance content audit https://example.com --max-pages 500 --sitemap https://example.com/sitemap.xml --max-seconds 900
 python -m optivance geo analyze https://example.com --max-pages 20
 python -m optivance opportunities report https://example.com --max-pages 20
 
