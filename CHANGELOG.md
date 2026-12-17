@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Documentation
+- Roadmap for the next five free batches (`v1.2`–`v1.6`) in `docs/roadmap/ROADMAP.md` and `ROADMAP.ar.md`, linked from both READMEs. Features that need the user's own (free) account are marked 🔑 and state that the user must sign in to use them.
+
 ## [1.1.0-beta.1] — Beta: Arabic intelligence, competitors, AI visibility, monitoring, clients, GUI
 
 Optivance is now labelled **beta**. Version moves from `1.0.0-rc.2` to `1.1.0-beta.1` (PEP 440 `1.1.0b1`).

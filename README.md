@@ -69,6 +69,22 @@
 
 ---
 
+## Roadmap (Coming Next)
+
+Everything planned is **free**. Full plan: [docs/roadmap/ROADMAP.md](docs/roadmap/ROADMAP.md) · [العربية](docs/roadmap/ROADMAP.ar.md).
+
+| Batch | Focus | Highlights |
+|---|---|---|
+| `v1.2` | Stores & content | E-commerce SEO, faceted navigation, pagination, keyword cannibalization, content freshness, image SEO |
+| `v1.3` | Structure & links | Internal link suggestions, schema generator, topical authority, crawl budget, E-E-A-T evidence, content quality |
+| `v1.4` | Agency workflow | Tasks manager, project comparison, full white-label, fix suggestions, per-client knowledge base |
+| `v1.5` | Changes & migrations | Migration assistant, competitor change monitor, change impact, SEO experiment tracker |
+| `v1.6` | Connected accounts 🔑 | Content decay, forecasting, your own backlinks, local SEO, AI SEO consultant, automatic Gemini tests |
+
+> 🔑 **To use these features, sign in to your own account** (Google Search Console, Bing Webmaster Tools, Google Business Profile or a free Gemini API key, depending on the feature). The accounts are free, access is read-only, and until you sign in that part of the report stays "Unavailable", never an estimate.
+
+---
+
 ## What OPTIVANCE Is
 
 **OPTIVANCE** (`v1.1.0-beta.1`, beta) is a modular, security-first, standard-library-first **Agent Skill** and Python CLI for Technical SEO, Search & Content Strategy, AI Search Optimization (**GEO / AEO**), Organic Growth Intelligence, and Measurement/Monitoring. It follows the open [Agent Skills Specification](https://agentskills.io/specification) so AI agents and engineers can run reproducible, evidence-backed workflows without paid SEO subscriptions or mandatory third-party packages.
@@ -240,6 +256,7 @@ See [SECURITY.md](SECURITY.md) and [docs/security.md](docs/security.md).
 
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) & [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - **License:** MIT License ([LICENSE](LICENSE), [SOURCES.md](SOURCES.md), [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES))
+- **Roadmap:** [docs/roadmap/ROADMAP.md](docs/roadmap/ROADMAP.md)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md) (`v1.1.0-beta.1` adds Arabic query intelligence, deep competitor analysis, AI readiness + AI Tracker, change monitoring, multi-site client reports and a local GUI)
 
 ---
