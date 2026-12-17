@@ -9,7 +9,8 @@
     {"category": "structured_data", "title_contains": "json-ld", "severity_in": ["High", "Medium", "Low"]}
   ],
   "allowed_findings": [
-    {"category": "crawlability", "title_contains": "no xml sitemap", "severity_in": ["Informational"], "rationale": "F12 synthetic fixture omits sitemap.xml (OPT-04)."}
+    {"category": "crawlability", "title_contains": "no xml sitemap", "severity_in": ["Informational"], "rationale": "F12 synthetic fixture omits sitemap.xml (OPT-04)."},
+    {"category": "structured_data", "title_contains": "declare no publish or update date", "severity_in": ["Informational"], "rationale": "F12 Article markup has no datePublished/dateModified; the v1.2 freshness check reports it as Informational (true observation)."}
   ],
   "expected_behavior": "Detect invalid JSON-LD syntax and deprecated HowTo structured data type.",
   "routes": {

@@ -24,7 +24,9 @@ These features are marked 🔑 below.
 
 ---
 
-## Batch 1: v1.2 "Stores & content"
+## Batch 1: v1.2 "Stores & content" ✅ Done in `v1.2.0-beta.1`
+
+Run it with `optivance store audit https://your-site.com` (also part of `audit`, the GUI and client reports).
 
 | # | Feature | What it does | Builds on |
 |---|---|---|---|
@@ -86,4 +88,4 @@ Search Console, Bing and GA4 adapters already exist in `integrations/` for perfo
 
 ## Already done (not repeated)
 
-Arabic SEO, competitor analysis, AI visibility and AI Tracker, multi-site client reports, change monitoring, GUI, redirect chains, orphan pages, hreflang, month-over-month comparison, content briefs.
+E-commerce SEO, faceted navigation, pagination, keyword cannibalization (🔑 confirmed with your Search Console export), content freshness, image SEO (v1.2), Arabic SEO, competitor analysis, AI visibility and AI Tracker, multi-site client reports, change monitoring, GUI, redirect chains, orphan pages, hreflang, month-over-month comparison, content briefs.

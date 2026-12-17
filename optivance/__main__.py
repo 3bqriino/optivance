@@ -474,6 +474,26 @@ def build_parser() -> argparse.ArgumentParser:
     cl_run.add_argument("--period", default=None, help="Report period YYYY-MM (default: current month).")
     cl_run.add_argument("--allow-local-targets", action="store_true")
 
+    # 22. Stores & content (v1.2)
+    st_p = sub.add_parser("store", help="E-commerce SEO, filters, pagination, images, freshness and cannibalization.")
+    st_sub = st_p.add_subparsers(dest="store_action", required=True)
+    st_aud = st_sub.add_parser("audit", help="Run the v1.2 Stores & content checks on a website.")
+    st_aud.add_argument("url")
+    st_aud.add_argument("--max-pages", type=int, default=60)
+    st_aud.add_argument("--max-depth", type=_non_negative_int, default=3)
+    st_aud.add_argument("--max-seconds", type=_positive_finite_float, default=180.0)
+    st_aud.add_argument("--image-checks", type=_non_negative_int, default=15,
+                        help="How many images to measure with HEAD requests (0 = skip file sizes).")
+    st_aud.add_argument("--only", action="append", default=[],
+                        choices=("ecommerce", "faceted_navigation", "pagination", "images", "freshness", "cannibalization"),
+                        help="Run only these checks (repeatable).")
+    st_aud.add_argument("--gsc-csv", default=None,
+                        help="Your own Search Console export with landing_page, query, clicks, impressions "
+                             "(confirms keyword cannibalization).")
+    st_aud.add_argument("--allow-local-targets", action="store_true")
+    st_aud.add_argument("--format", choices=("json", "markdown"), default="json")
+    st_aud.add_argument("--output", type=str, default=None)
+
     # 21. Local GUI (v1.1)
     gui_p = sub.add_parser("gui", help="Open the local Optivance web interface.")
     gui_p.add_argument("--port", type=int, default=0)
@@ -528,6 +548,41 @@ def _render_arabic_markdown(res: dict[str, Any]) -> str:
                      f"{p['dialect']['dialect']} | {', '.join(p['concepts'])} |")
     lines += ["", f"> {res['meaning_groups']['disclaimer']}", ""]
     return "\n".join(lines)
+
+
+def _render_store_markdown(res: dict[str, Any]) -> str:
+    c = res["checks"]
+    lines = ["# Optivance: Stores & content", "", f"- Target: `{res['target']}`",
+             f"- Pages processed: `{res['pages_processed']}`", ""]
+    if "ecommerce" in c:
+        e = c["ecommerce"]
+        lines.append(f"- Store detected: `{e['store_detected']}` (products: {e['product_pages']}, categories: "
+                     f"{e['category_pages']}, with offers: {e['with_offers']}, out of stock: {e['out_of_stock']})")
+    if "faceted_navigation" in c:
+        lines.append(f"- Parameter URLs seen: `{c['faceted_navigation']['parameterized_urls_observed']}`")
+    if "pagination" in c:
+        lines.append(f"- Paginated series: `{c['pagination']['series_detected']}`")
+    if "images" in c:
+        im = c["images"]
+        lines.append(f"- Images: `{im['images_observed']}` (alt problems: {im['alt_text_problems']}, "
+                     f"large files: {im['size_checks']['large_files']} of {im['size_checks']['checked']} measured)")
+    if "freshness" in c:
+        fr = c["freshness"]
+        lines.append(f"- Dated pages: `{fr['dated_pages']}` (stale: {fr['stale_pages']}, undated articles: "
+                     f"{fr['undated_article_pages']})")
+    if "cannibalization" in c:
+        cn = c["cannibalization"]
+        lines.append(f"- Cannibalization groups: `{cn['candidate_groups']}` (confirmed: {cn['confirmed_groups']})")
+        if cn.get("account_message") and cn["candidate_groups"]:
+            lines += ["", f"> 🔑 {cn['account_message']['en']}"]
+    lines += ["", f"## Findings ({len(res['findings'])})", "", "| Severity | Category | URL | Title |", "|---|---|---|---|"]
+    for f in res["findings"]:
+        lines.append(f"| {f['severity']} | `{f['category']}` | `{f['affected_url']}` | {f['finding_title']} |")
+    if "freshness" in c and c["freshness"]["update_queue"]:
+        lines += ["", "## Update queue (highest priority first)", "", "| Priority | Age (days) | URL |", "|---|---:|---|"]
+        for r in c["freshness"]["update_queue"][:15]:
+            lines.append(f"| {r['priority']} ({r['priority_score']}) | {r['age_days']} | `{r['url']}` |")
+    return "\n".join(lines) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -905,6 +960,53 @@ def main(argv: list[str] | None = None) -> int:
             rendered = (
                 render_competitors_markdown(rep) if args.format == "markdown" else dumps_deterministic(rep, indent=2) + "\n"
             )
+            _write_output(rendered, args.output)
+            return 0
+
+        if args.command == "store" and args.store_action == "audit":
+            from scripts.core.audit_gate import AuditGate, ExecutionMode
+            from scripts.reporting.store_content import CHECKS, run_store_content_checks
+            from scripts.reporting.technical_audit import deduplicate_and_prioritize_findings
+
+            gsc_rows = None
+            if args.gsc_csv:
+                from integrations.optional.csv_import import import_csv_dataset
+
+                imported = import_csv_dataset(args.gsc_csv, dataset_type="search_performance",
+                                              reject_unknown_columns=False)
+                if imported.status == "rejected":
+                    raise URLValidationError(
+                        f"--gsc-csv rejected: {imported.rejected_rows[0]['reason'] if imported.rejected_rows else 'invalid'}",
+                        reason="gsc_csv_rejected",
+                    )
+                gsc_rows = list(imported.rows)
+            client = _make_client(max_requests=args.max_pages * 2 + 40 + args.image_checks,
+                                  max_seconds=args.max_seconds, allow_local_targets=args.allow_local_targets,
+                                  seed_url=args.url)
+            audit = run_technical_audit(args.url, http_client=client, max_pages=args.max_pages,
+                                        max_depth=args.max_depth, store_content_checks=False)
+            if audit.crawl_metadata.get("seed_policy_blocked"):
+                raise URLValidationError(
+                    f"Seed URL was blocked by safety policy ({audit.crawl_metadata.get('seed_block_reason')}). "
+                    "Pass --allow-local-targets for controlled local testing.",
+                    reason=str(audit.crawl_metadata.get("seed_block_reason") or "policy_blocked"),
+                )
+            checks = run_store_content_checks(
+                audit.crawl, http_client=client, sitemap_lastmod=audit.sitemap_lastmod,
+                image_size_checks=args.image_checks, gsc_rows=gsc_rows, only=args.only or CHECKS,
+            )
+            gate = AuditGate(default_mode=ExecutionMode.DISCOVERY)
+            accepted = [f for f in deduplicate_and_prioritize_findings(checks.pop("findings"))
+                        if gate.evaluate_finding(f, execution_mode=ExecutionMode.DISCOVERY).allowed]
+            result = {
+                "target": args.url,
+                "pages_processed": audit.crawl_metadata.get("pages_processed"),
+                "search_console": "provided" if gsc_rows is not None else "not_provided",
+                "checks": checks,
+                "findings": accepted,
+            }
+            rendered = (_render_store_markdown(result) if args.format == "markdown"
+                        else dumps_deterministic(result, indent=2) + "\n")
             _write_output(rendered, args.output)
             return 0
 
