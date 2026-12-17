@@ -379,6 +379,106 @@ def build_parser() -> argparse.ArgumentParser:
     compat_val = compat_sub.add_parser("validate", help="Validate universal, claude, codex, and antigravity adapters.")
     compat_val.add_argument("--output", type=str, default=None)
 
+    # 16. Arabic query intelligence (v1.1)
+    kw_ar = kw_sub.add_parser("arabic", help="Arabic query intelligence: spelling variants, dialect, need, meaning groups.")
+    kw_ar.add_argument("input_file", nargs="?", default=None, help="CSV/JSON keyword file (optional with --query).")
+    kw_ar.add_argument("--query", action="append", default=[], help="Query to analyze (repeatable).")
+    kw_ar.add_argument("--format", choices=("json", "markdown"), default="json")
+    kw_ar.add_argument("--output", type=str, default=None)
+
+    # 17. Deep competitor analysis (v1.1)
+    comp_deep = comp_sub.add_parser("deep", help="Topic, page-type, structure and internal-link comparison with competitors.")
+    comp_deep.add_argument("--domain", required=True, help="Your website URL.")
+    comp_deep.add_argument("--competitor", action="append", required=True, help="Competitor URL (repeatable).")
+    comp_deep.add_argument("--max-pages", type=int, default=40, help="Pages per site.")
+    comp_deep.add_argument("--max-depth", type=_non_negative_int, default=3)
+    comp_deep.add_argument("--max-seconds", type=_positive_finite_float, default=300.0)
+    comp_deep.add_argument("--rankings", default=None, help="Optional rankings CSV/JSON export (needs a source column).")
+    comp_deep.add_argument("--allow-local-targets", action="store_true")
+    comp_deep.add_argument("--format", choices=("json", "markdown"), default="json")
+    comp_deep.add_argument("--output", type=str, default=None)
+
+    # 18. AI discoverability, AI Tracker and combined visibility (v1.1)
+    geo_disc = geo_sub.add_parser("discoverability", help="Can ChatGPT, Gemini, Claude and Perplexity find and quote this site?")
+    geo_disc.add_argument("url")
+    geo_disc.add_argument("--max-pages", type=int, default=40)
+    geo_disc.add_argument("--allow-local-targets", action="store_true")
+    geo_disc.add_argument("--no-llms-txt", action="store_true", help="Skip the /llms.txt check.")
+    _add_crawl_reach_args(geo_disc)
+    geo_disc.add_argument("--output", type=str, default=None)
+
+    geo_vis = geo_sub.add_parser("visibility", help="Two-part report: readiness (can AI read it) vs observed citations (does it).")
+    geo_vis.add_argument("url")
+    geo_vis.add_argument("--store", default=None, help="AI Tracker store (JSONL) with recorded tests.")
+    geo_vis.add_argument("--brand", action="append", default=[])
+    geo_vis.add_argument("--days", type=int, default=30)
+    geo_vis.add_argument("--max-pages", type=int, default=40)
+    geo_vis.add_argument("--allow-local-targets", action="store_true")
+    _add_crawl_reach_args(geo_vis)
+    geo_vis.add_argument("--output", type=str, default=None)
+
+    trk = geo_sub.add_parser("tracker", help="AI Tracker: documented tests of whether AI answers cite your site.")
+    trk_sub = trk.add_subparsers(dest="tracker_action", required=True)
+    trk_init = trk_sub.add_parser("init", help="Create a tracking plan of prompts and platforms.")
+    trk_init.add_argument("--site", required=True)
+    trk_init.add_argument("--prompt", action="append", default=[])
+    trk_init.add_argument("--prompts-file", default=None, help="Text file, one prompt per line.")
+    trk_init.add_argument("--platform", action="append", default=[])
+    trk_init.add_argument("--locale", default="ar-EG")
+    trk_init.add_argument("--brand", action="append", default=[])
+    trk_init.add_argument("--competitor", action="append", default=[])
+    trk_init.add_argument("--output", required=True)
+    trk_rec = trk_sub.add_parser("record", help="Add documented observations (JSON list) to a store.")
+    trk_rec.add_argument("--store", required=True)
+    trk_rec.add_argument("--input", required=True)
+    trk_run = trk_sub.add_parser("run", help="Run plan prompts through an official API with web search (optional).")
+    trk_run.add_argument("--plan", required=True)
+    trk_run.add_argument("--store", required=True)
+    trk_run.add_argument("--provider", choices=("openai", "gemini"), required=True)
+    trk_run.add_argument("--model", required=True, help="Model id to call (e.g. a current GPT or Gemini model).")
+    trk_run.add_argument("--evidence-dir", default=None, help="Where raw API responses are saved (default: <store>.evidence).")
+    trk_run.add_argument("--limit", type=int, default=0, help="Run at most N prompts.")
+    trk_rep = trk_sub.add_parser("report", help="Citation and mention rates per platform and prompt.")
+    trk_rep.add_argument("--store", required=True)
+    trk_rep.add_argument("--site", required=True)
+    trk_rep.add_argument("--brand", action="append", default=[])
+    trk_rep.add_argument("--competitor", action="append", default=[])
+    trk_rep.add_argument("--days", type=int, default=30)
+    trk_rep.add_argument("--format", choices=("json", "markdown"), default="json")
+    trk_rep.add_argument("--output", type=str, default=None)
+
+    # 19. Scheduled change monitoring (v1.1)
+    mon_watch = mon_sub.add_parser("watch", help="Audit, snapshot and compare with the last run; alert on regressions.")
+    mon_watch.add_argument("url")
+    mon_watch.add_argument("--store", required=True, help="Directory that keeps the snapshot history.")
+    mon_watch.add_argument("--important", action="append", default=[], help="Important URL to always check (repeatable).")
+    mon_watch.add_argument("--max-pages", type=int, default=100)
+    mon_watch.add_argument("--max-depth", type=int, default=3)
+    mon_watch.add_argument("--max-seconds", type=float, default=300.0)
+    mon_watch.add_argument("--sitemap", action="append", default=[])
+    mon_watch.add_argument("--allow-local-targets", action="store_true")
+    mon_watch.add_argument("--format", choices=("json", "markdown"), default="markdown")
+    mon_watch.add_argument("--fail-on", choices=("never", "critical", "warning"), default="never",
+                           help="Exit with code 3 when alerts at this level exist (for schedulers/CI).")
+    mon_watch.add_argument("--output", type=str, default=None)
+
+    # 20. Multi-site client portfolio (v1.1)
+    cl_p = sub.add_parser("clients", help="Multi-site client audits with white-label HTML/PDF reports.")
+    cl_sub = cl_p.add_subparsers(dest="clients_action", required=True)
+    cl_init = cl_sub.add_parser("init", help="Write an example clients config.")
+    cl_init.add_argument("--output", required=True)
+    cl_run = cl_sub.add_parser("run", help="Audit every client and build reports + portfolio overview.")
+    cl_run.add_argument("--config", required=True)
+    cl_run.add_argument("--out", required=True, help="Output directory for reports and history.")
+    cl_run.add_argument("--only", action="append", default=[], help="Run only these client ids.")
+    cl_run.add_argument("--period", default=None, help="Report period YYYY-MM (default: current month).")
+    cl_run.add_argument("--allow-local-targets", action="store_true")
+
+    # 21. Local GUI (v1.1)
+    gui_p = sub.add_parser("gui", help="Open the local Optivance web interface.")
+    gui_p.add_argument("--port", type=int, default=0)
+    gui_p.add_argument("--no-browser", action="store_true")
+
     return parser
 
 
@@ -399,6 +499,35 @@ def _render_keywords_markdown(data: dict[str, Any]) -> str:
             f"{opp['heuristic_score']} | {opp['estimated_effort']} |"
         )
     return "\n".join(lines) + "\n"
+
+
+def _render_arabic_markdown(res: dict[str, Any]) -> str:
+    lines = [
+        "# Arabic Query Intelligence",
+        "",
+        f"- Queries: `{res['query_count']}`",
+        f"- Need mix: {res['need_mix']}",
+        f"- Dialect mix: {res['dialect_mix']}",
+        "",
+        "## Meaning groups (one page per group)",
+        "",
+    ]
+    for g in res["meaning_groups"]["groups"]:
+        lines.append(f"### {g['group_id']} — {g['label']}  ·  need: `{g['dominant_need']}`")
+        for m in g["members"]:
+            mods = ", ".join(m["modifiers"]) or "—"
+            lines.append(f"- {m['query']}  _(dialect: {m['dialect']}, modifiers: {mods})_")
+        lines.append("")
+    if res["spelling_variants"]:
+        lines += ["## Spelling variants (same word, different spelling)", ""]
+        lines += [f"- {' / '.join(v['variants'])}" for v in res["spelling_variants"]]
+        lines.append("")
+    lines += ["| Query | Need | Intent | Dialect | Concepts |", "|---|---|---|---|---|"]
+    for p in res["profiles"]:
+        lines.append(f"| {p['original_query']} | {p['need']['need']} | {p['need']['mapped_intent']} | "
+                     f"{p['dialect']['dialect']} | {', '.join(p['concepts'])} |")
+    lines += ["", f"> {res['meaning_groups']['disclaimer']}", ""]
+    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -731,6 +860,190 @@ def main(argv: list[str] | None = None) -> int:
 
             rep = validate_all_adapters()
             _write_output(dumps_deterministic(rep, indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "keywords" and args.kw_action == "arabic":
+            from scripts.search.arabic_seo import analyze_arabic_queries
+
+            queries = list(args.query)
+            if args.input_file:
+                queries += [r.original_query for r in _load_keywords_file(args.input_file)]
+            if not queries:
+                raise OptivanceError("Provide a keyword file or at least one --query.")
+            res = analyze_arabic_queries(queries)
+            rendered = (
+                _render_arabic_markdown(res) if args.format == "markdown" else dumps_deterministic(res, indent=2) + "\n"
+            )
+            _write_output(rendered, args.output)
+            return 0
+
+        if args.command == "competitors" and args.comp_action == "deep":
+            from scripts.search.competitor_deep import (
+                analyze_competitors_deep,
+                load_rankings_dataset,
+                render_competitors_markdown,
+            )
+
+            rankings, rejected = (load_rankings_dataset(args.rankings) if args.rankings else ([], []))
+            sites = [args.domain, *args.competitor]
+            per_site_seconds = args.max_seconds / len(sites)
+            crawls = []
+            for site_url in sites:
+                client = _make_client(
+                    max_requests=args.max_pages * 2 + 20,
+                    max_seconds=per_site_seconds,
+                    allow_local_targets=args.allow_local_targets,
+                    seed_url=site_url,
+                )
+                print(f"[optivance] crawling {site_url}", file=sys.stderr)
+                crawls.append(crawl_site(site_url, http_client=client,
+                                         config=CrawlConfig(max_pages=args.max_pages, max_depth=args.max_depth)))
+            if crawls[0].seed_policy_blocked:
+                raise URLValidationError(f"Seed URL was blocked by safety policy ({crawls[0].seed_block_reason}).",
+                                         reason=str(crawls[0].seed_block_reason or "policy_blocked"))
+            rep = analyze_competitors_deep(crawls[0], crawls[1:], rankings=rankings, rankings_rejected=rejected)
+            rendered = (
+                render_competitors_markdown(rep) if args.format == "markdown" else dumps_deterministic(rep, indent=2) + "\n"
+            )
+            _write_output(rendered, args.output)
+            return 0
+
+        if args.command == "geo" and args.geo_action in {"discoverability", "visibility"}:
+            from scripts.ai_visibility.ai_discoverability import analyze_ai_discoverability, fetch_llms_txt
+
+            crawl, seeding = _crawl_for_analysis(args)
+            llms = None
+            if not getattr(args, "no_llms_txt", False):
+                llms = fetch_llms_txt(args.url, _make_client(max_requests=2, max_seconds=30.0,
+                                                             allow_local_targets=args.allow_local_targets,
+                                                             seed_url=args.url))
+            disc = analyze_ai_discoverability(crawl, llms_txt=llms)
+            if seeding is not None:
+                seeding.pop("sitemap_lastmod", None)
+                disc["sitemap_seeding"] = seeding
+            if args.geo_action == "discoverability":
+                _write_output(dumps_deterministic(disc, indent=2) + "\n", args.output)
+                return 0
+            from scripts.ai_visibility.ai_tracker import build_tracker_report, load_store
+
+            observed = (
+                build_tracker_report(load_store(args.store), site=args.url, brand_names=args.brand, period_days=args.days)
+                if args.store else {
+                    "section": "observed_ai_presence",
+                    "visibility_status": "not_observed",
+                    "reason": "No AI Tracker store supplied; readiness alone says nothing about actual citations.",
+                }
+            )
+            res = {
+                "report": "ai_visibility",
+                "readiness": disc,
+                "observed_presence": observed,
+                "how_to_read": (
+                    "readiness = can answer engines reach, read and quote the site (crawl-based heuristic). "
+                    "observed_presence = was the site actually cited in recorded tests. They are independent."
+                ),
+            }
+            _write_output(dumps_deterministic(res, indent=2) + "\n", args.output)
+            return 0
+
+        if args.command == "geo" and args.geo_action == "tracker":
+            import json as _json
+            from scripts.ai_visibility import ai_tracker as trk
+
+            if args.tracker_action == "init":
+                prompts = list(args.prompt)
+                if args.prompts_file:
+                    prompts += [ln.strip() for ln in Path(args.prompts_file).read_text(encoding="utf-8-sig").splitlines()]
+                plan = trk.create_plan(site=args.site, prompts=prompts, platforms=args.platform or ["chatgpt", "gemini"],
+                                       locale=args.locale, brand_names=args.brand, competitors=args.competitor)
+                Path(args.output).write_text(_json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+                _write_output(dumps_deterministic({"status": "saved", "path": args.output,
+                                                   "prompts": len(plan["prompts"])}, indent=2) + "\n", None)
+                return 0
+            if args.tracker_action == "record":
+                raw = _json.loads(Path(args.input).read_text(encoding="utf-8-sig"))
+                items = raw.get("observations", raw) if isinstance(raw, dict) else raw
+                res = trk.record_observations(args.store, items if isinstance(items, list) else [items])
+                _write_output(dumps_deterministic(res, indent=2) + "\n", None)
+                return 0 if not res["rejected"] else 2
+            if args.tracker_action == "run":
+                plan = _json.loads(Path(args.plan).read_text(encoding="utf-8-sig"))
+                platform = "chatgpt" if args.provider == "openai" else "gemini"
+                todo = [p for p in plan.get("prompts", []) if platform in (p.get("platforms") or [platform])]
+                if args.limit:
+                    todo = todo[: args.limit]
+                ev_dir = args.evidence_dir or (args.store + ".evidence")
+                records, errors = [], []
+                for p in todo:
+                    try:
+                        records.append(trk.run_api_test(provider=args.provider, prompt=p["prompt"], model=args.model,
+                                                        locale=p.get("locale", ""), prompt_id=p.get("id", ""),
+                                                        evidence_dir=ev_dir))
+                        print(f"[optivance] tracker: {p.get('id')} done", file=sys.stderr)
+                    except Exception as exc:  # noqa: BLE001 - keep going, report at the end
+                        errors.append({"prompt_id": p.get("id"), "error": str(exc)[:300]})
+                res = trk.record_observations(args.store, records)
+                res["api_errors"] = errors
+                _write_output(dumps_deterministic(res, indent=2) + "\n", None)
+                return 0 if not errors else 2
+            if args.tracker_action == "report":
+                rep = trk.build_tracker_report(trk.load_store(args.store), site=args.site, brand_names=args.brand,
+                                               competitors=args.competitor, period_days=args.days)
+                rendered = (trk.render_tracker_markdown(rep) if args.format == "markdown"
+                            else dumps_deterministic(rep, indent=2) + "\n")
+                _write_output(rendered, args.output)
+                return 0
+
+        if args.command == "monitor" and args.mon_action == "watch":
+            from scripts.monitoring.site_watch import render_watch_markdown, run_watch
+
+            audit = run_technical_audit(
+                args.url,
+                max_pages=args.max_pages,
+                max_depth=args.max_depth,
+                sitemap_urls=args.sitemap,
+                allow_local_targets=args.allow_local_targets,
+                max_requests=args.max_pages * 2 + 30,
+                max_execution_seconds=args.max_seconds,
+                extra_seed_urls=args.important,
+            )
+            if audit.crawl_metadata.get("seed_policy_blocked"):
+                raise URLValidationError(
+                    f"Seed URL was blocked by safety policy ({audit.crawl_metadata.get('seed_block_reason')}).",
+                    reason=str(audit.crawl_metadata.get("seed_block_reason") or "policy_blocked"),
+                )
+            res = run_watch(audit, args.store, important_urls=args.important)
+            rendered = render_watch_markdown(res) if args.format == "markdown" else dumps_deterministic(res, indent=2) + "\n"
+            _write_output(rendered, args.output)
+            summary = res.get("summary", {})
+            if args.fail_on == "critical" and summary.get("CRITICAL"):
+                return 3
+            if args.fail_on == "warning" and (summary.get("CRITICAL") or summary.get("WARNING")):
+                return 3
+            return 0
+
+        if args.command == "clients":
+            import json as _json
+            from scripts.clients.portfolio import EXAMPLE_CONFIG, load_config, run_portfolio
+
+            if args.clients_action == "init":
+                Path(args.output).write_text(_json.dumps(EXAMPLE_CONFIG, ensure_ascii=False, indent=2), encoding="utf-8")
+                _write_output(dumps_deterministic({"status": "saved", "path": args.output}, indent=2) + "\n", None)
+                return 0
+            if args.clients_action == "run":
+                cfg = load_config(args.config)
+                ov = run_portfolio(cfg, args.out, only=args.only or None, period=args.period,
+                                   allow_local_targets=args.allow_local_targets,
+                                   progress=lambda m: print(f"[optivance] {m}", file=sys.stderr))
+                brief = {k: ov.get(k) for k in ("period", "clients_total", "clients_ok", "clients_with_critical",
+                                                "overview_html", "overview_pdf")}
+                _write_output(dumps_deterministic(brief, indent=2) + "\n", None)
+                return 0 if ov["clients_ok"] == ov["clients_total"] else 2
+
+        if args.command == "gui":
+            from scripts.gui.server import serve
+
+            serve(port=args.port, open_browser=not args.no_browser)
             return 0
 
     except OptivanceError as exc:

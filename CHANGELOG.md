@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.1.0-beta.1] — Beta: Arabic intelligence, competitors, AI visibility, monitoring, clients, GUI
+
+Optivance is now labelled **beta**. Version moves from `1.0.0-rc.2` to `1.1.0-beta.1` (PEP 440 `1.1.0b1`).
+
+### Added
+- **Arabic query intelligence** (`scripts/search/arabic_seo.py`, `keywords arabic`): deep orthographic folding (hamza seats, alef maqsura, taa marbuta, Persian letters, Arabic-Indic digits, diacritics, tatweel), conservative light stemming that keeps loanwords intact, an Arabic/English concept lexicon (سيو = SEO, ويب سايت = موقع), Egyptian/Gulf/Levantine/MSA dialect markers, searcher need (information / product / service) mapped onto the existing intent labels, and meaning-based query groups that never merge "how do I do it" with "who can do it for me".
+- **Deep competitor analysis** (`scripts/search/competitor_deep.py`, `competitors deep`): per-site page profiles, topic gaps via language-independent concept terms, page-type gaps, structure comparison against competitor medians, internal-link hubs, and content opportunities with evidence URLs. Ranking gaps are computed only from a `--rankings` CSV/JSON in which every row names its source; rows without one are rejected.
+- **AI answer-engine readiness** (`scripts/ai_visibility/ai_discoverability.py`, `geo discoverability`): engine-to-crawler mapping (ChatGPT, Gemini/AI Overviews, Claude, Perplexity, Copilot), per-page robots checks, nosnippet/max-snippet blocks, raw-HTML content, question-led sections with direct answers, sources, dates, authors, structured data, FAQ pages and `llms.txt`. Article-only checks are skipped on listing pages.
+- **AI Tracker** (`scripts/ai_visibility/ai_tracker.py`, `geo tracker init|record|run|report`, `geo visibility`): evidence-required observations, citation decided from cited URLs (not typed claims), per-platform and per-prompt rates against the previous period, competitor citations, optional OpenAI Responses (web search) and Gemini (Google Search grounding) runs with saved response hashes.
+- **Change monitoring** (`scripts/monitoring/site_watch.py`, `monitor watch`): snapshots with important pages always re-fetched, alerts for missing/non-indexable pages, title/H1/canonical/meta changes, redirects, content shrinkage, new broken links, indexable-page drops and new Critical/High findings; `--fail-on` exit code 3.
+- **Multi-site client portfolio** (`scripts/clients/portfolio.py`, `clients init|run`): sequential audits, month-over-month comparison, white-label Arabic (RTL) or English HTML reports with agency and client logos, PDF through headless Edge/Chrome, and a portfolio overview.
+- **Issue prioritization and health index** (`scripts/reporting/prioritize.py`): explainable P1-P4 priorities.
+- **Local GUI** (`scripts/gui/`, `gui`): loopback-only web interface with token and Host checks.
+- Crawler policy table: `Claude-SearchBot`, `Claude-User`, `Perplexity-User`.
+- HTML extractor: lead text per H2-H4 section, list/table counts, `<time datetime>` values.
+- `run_technical_audit(..., extra_seed_urls=...)` and an in-memory `crawl` on `TechnicalAuditReport` (not serialized).
+
 ### Fixed
 - **Void elements in hidden regions (word count):** `scripts/crawler/html_extract.py` no longer counts HTML void elements (`input`, `img`, `br`, `meta`, …) as open tags. A `hidden`/`aria-hidden` region containing one (such as a hidden search modal with an `<input>`) previously never closed, so every word after it was dropped; real articles of ~2,000 words were reported as 69.
 

@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://optivance.3bqriino.com/ar"><img src="https://img.shields.io/badge/Website-optivance.3bqriino.com-409A5D?style=for-the-badge&labelColor=111110" alt="الموقع الرسمي" /></a>
-  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/Version-v1.0.0--rc.2-FBC43A?style=for-the-badge&labelColor=111110" alt="الإصدار v1.0.0-rc.2" /></a>
+  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/Version-v1.1.0--beta.1-FBC43A?style=for-the-badge&labelColor=111110" alt="الإصدار v1.1.0-beta.1 (بيتا)" /></a>
   <a href="https://github.com/3bqriino/optivance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/3bqriino/optivance/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=111110&color=409A5D" alt="حالة الاختبارات الآلية" /></a>
 </p>
 
@@ -41,22 +41,39 @@
 
 ---
 
-## نظرة سريعة (`v1.0.0-rc.2`)
+## نظرة سريعة (`v1.1.0-beta.1` — بيتا)
 
 | البُعد | الحالة الموثّقة |
 |---|---|
 | **الموقع الرسمي والتوثيق** | [optivance.3bqriino.com/ar](https://optivance.3bqriino.com/ar) (ثنائي اللغة عربي / إنجليزي) |
 | **بيئة التشغيل والاعتماديات** | مكتبة Python 3.11+ القياسية فقط — **`0` مكتبات خارجية إجبارية** (`dependencies = []`) |
 | **المعمارية** | **5 محركات** • **26 وحدة** • **3 مستويات تشغيل** • **5 عقود Draft 2020-12** • **4 أوضاع أمان** |
-| **حزم الاختبار والأمان** | **`161/161`** اختبار صارم (`-W error`) • **`154`** اختبار بدون `pip` • **`59/59`** اختبار أمان |
+| **حزم الاختبار والأمان** | **`196/196`** اختبار صارم (`-W error`) • **`154`** اختبار بدون `pip` • **`59/59`** اختبار أمان |
 | **الاختبارات المعيارية المحلية** | **`16/16`** بيئة مصطنعة (`F01`–`F16`) • دقة واسترجاع **`100%`** • **`41/41`** تحقق عبر `AuditGate` |
 | **دقة التوجيه وحجم المهارة** | **`97.78%`** (`44/45`) دقة توجيه محجوبة • `SKILL.md` بحجم **`890` توكن** (`< 3,500`) |
 
 ---
 
+> [!NOTE]
+> **أوبتيفانس لا يزال في مرحلة البيتا (`v1.1.0-beta.1`).** كل الميزات التالية مُنفّذة ومُختبرة محلياً، لكن الأوامر وصيغ التقارير قد تتغير قبل الإصدار المستقر. لو لاحظت أي مشكلة [افتح Issue](https://github.com/3bqriino/optivance/issues).
+
+## الجديد في `v1.1.0-beta.1` (بيتا)
+
+| الميزة | الأمر | ماذا تفعل |
+|---|---|---|
+| **تحليل SEO العربي** | `keywords arabic` | توحيد الهمزات والتاء المربوطة والألف المقصورة، الربط بين الكتابة العربية والإنجليزية (سيو = SEO)، تمييز المصري والخليجي والشامي والفصحى، تصنيف نية الباحث (معلومة / منتج / خدمة)، وتجميع العبارات المختلفة ذات المعنى الواحد ("شركة تصميم موقع" = "حد يعمل موقع إلكتروني"). |
+| **تحليل المنافسين بعمق** | `competitors deep` | الموضوعات وأنواع الصفحات (الأسعار، الأسئلة الشائعة، الخدمات، المقارنات…) وبنية المحتوى وأقوى صفحات الروابط الداخلية الموجودة عند المنافس وغير موجودة عندك، مع فرص محتوى مدعومة بروابط الدليل. فجوات الترتيب تظهر **فقط** من ملف `--rankings` يذكر مصدر كل صف. |
+| **جاهزية محركات الإجابة بالذكاء الاصطناعي** | `geo discoverability` | هل يستطيع ChatGPT وGemini وClaude وPerplexity وCopilot الوصول للصفحة والاستشهاد بها؟ قواعد robots لكل محرك، حظر المقتطفات، المحتوى في HTML الخام، الإجابات المباشرة تحت عناوين بصيغة سؤال، المصادر، التواريخ، الكاتب، البيانات المنظمة، صفحات الأسئلة الشائعة، و`llms.txt`. |
+| **AI Tracker** | `geo tracker` و`geo visibility` | يسجّل اختبارات موثّقة (لقطة شاشة أو رابط مشاركة أو استجابة API محفوظة) لمعرفة هل إجابات الذكاء الاصطناعي تستشهد بموقعك فعلاً، ويحسب نسب الاستشهاد لكل منصة وسؤال مقارنة بالفترة السابقة. الجاهزية والظهور الفعلي يُعرضان دائماً بشكل منفصل. |
+| **متابعة التغييرات** | `monitor watch` | فحص دوري ينبّهك لو صفحة مهمة اختفت أو أصبحت noindex، أو تغيّر عنوان SEO أو H1 أو canonical، أو ظهرت روابط مكسورة جديدة، أو قلّ عدد الصفحات القابلة للفهرسة. |
+| **تقارير العملاء لعدة مواقع** | `clients run` | يفحص 10–20 موقع عميل أو أكثر واحداً تلو الآخر، ويقارن كل موقع بالشهر السابق، ويصدر تقارير HTML وPDF باسم وشعار وكالتك، مع نظرة عامة على كل العملاء. |
+| **واجهة رسومية محلية** | `gui` | ضع رابط الموقع، ابدأ الفحص، رتّب المشاكل حسب الأولوية، اضغط على أي مشكلة لتعرف سببها وطريقة إصلاحها، ونزّل التقرير HTML أو PDF أو JSON. |
+
+---
+
 ## ما هو OPTIVANCE؟
 
-**OPTIVANCE** (`v1.0.0-rc.2`) هو **Agent Skill** مفتوح المصدر وأداة سطر أوامر (**Python CLI**) معيارية تركز على الأمان والانضباط المعرفي، ومصممة لـ **Technical SEO** واستراتيجية البحث والمحتوى وتحسين الظهور في محركات الإجابة بالذكاء الاصطناعي (**GEO / AEO**) و**النمو العضوي** والقياس والمراقبة. مبني على معيار [Agent Skills Specification](https://agentskills.io/specification) ليعمل بدون اشتراكات APIs مدفوعة وبدون مكتبات خارجية إجبارية.
+**OPTIVANCE** (`v1.1.0-beta.1`، بيتا) هو **Agent Skill** مفتوح المصدر وأداة سطر أوامر (**Python CLI**) معيارية تركز على الأمان والانضباط المعرفي، ومصممة لـ **Technical SEO** واستراتيجية البحث والمحتوى وتحسين الظهور في محركات الإجابة بالذكاء الاصطناعي (**GEO / AEO**) و**النمو العضوي** والقياس والمراقبة. مبني على معيار [Agent Skills Specification](https://agentskills.io/specification) ليعمل بدون اشتراكات APIs مدفوعة وبدون مكتبات خارجية إجبارية.
 
 ---
 
@@ -131,6 +148,16 @@ python -m optivance report render audit.json --format html --output report.html
 python -m optivance benchmark run
 python -m optivance eval routing
 python -m optivance compat validate
+
+# الجديد في بيتا v1.1: تحليل عربي، منافسين، ظهور في الذكاء الاصطناعي، متابعة، عملاء، واجهة رسومية
+python -m optivance keywords arabic --query "شركة تصميم موقع" --query "حد يعمل موقع إلكتروني" --format markdown
+python -m optivance competitors deep --domain https://example.com --competitor https://rival.com --format markdown
+python -m optivance geo discoverability https://example.com --max-pages 40
+python -m optivance geo tracker init --site example.com --prompt "أفضل شركة تصميم مواقع في مصر" --output plan.json
+python -m optivance geo tracker report --store tracker.jsonl --site example.com --format markdown
+python -m optivance monitor watch https://example.com --store watch/ --fail-on critical
+python -m optivance clients run --config clients.json --out client-reports/
+python -m optivance gui
 ```
 
 <div dir="rtl">

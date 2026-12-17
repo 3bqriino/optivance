@@ -14,14 +14,14 @@
 
 <p align="center">
   <a href="https://optivance.3bqriino.com"><img src="https://img.shields.io/badge/Website-optivance.3bqriino.com-409A5D?style=for-the-badge&labelColor=111110" alt="Official Website" /></a>
-  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/Version-v1.0.0--rc.2-FBC43A?style=for-the-badge&labelColor=111110" alt="Version v1.0.0-rc.2" /></a>
+  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/Version-v1.1.0--beta.1-FBC43A?style=for-the-badge&labelColor=111110" alt="Version v1.1.0-beta.1 (beta)" /></a>
   <a href="https://github.com/3bqriino/optivance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/3bqriino/optivance/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=111110&color=409A5D" alt="CI Status" /></a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11%2B-111110?style=flat-square&logo=python&logoColor=FBC43A" alt="Python 3.11+" />
   <img src="https://img.shields.io/badge/Mandatory_Dependencies-0-409A5D?style=flat-square" alt="Zero Mandatory Dependencies" />
-  <img src="https://img.shields.io/badge/Tests-161_Passing-409A5D?style=flat-square" alt="161 Tests Passing" />
+  <img src="https://img.shields.io/badge/Tests-196_Passing-409A5D?style=flat-square" alt="196 Tests Passing" />
   <img src="https://img.shields.io/badge/Benchmarks-16%2F16_F01--F16-D8C9EF?style=flat-square&labelColor=111110" alt="16/16 Benchmarks" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F5EFDF?style=flat-square&labelColor=111110" alt="MIT License" /></a>
 </p>
@@ -41,20 +41,37 @@
 
 ## At a Glance
 
-| Dimension | Verified State (`v1.0.0-rc.2`) |
+| Dimension | Verified State (`v1.1.0-beta.1`, beta) |
 |---|---|
 | **Official Website & Docs** | [optivance.3bqriino.com](https://optivance.3bqriino.com) (Bilingual EN / AR) |
 | **Runtime & Dependencies** | Python 3.11+ standard library only — **`0` mandatory third-party packages** (`dependencies = []`) |
 | **Architecture** | **5 Engines** • **26 Modules** • **3 Runtime Tiers** • **5 Draft 2020-12 Schemas** • **4 Safety Modes** |
-| **Test & Security Suites** | **`161/161`** strict tests passing (`-W error`) • **`154`** zero-dep `--without-pip` tests • **`59/59`** security tests |
+| **Test & Security Suites** | **`196/196`** strict tests passing (`-W error`) • **`154`** zero-dep `--without-pip` tests • **`59/59`** security tests |
 | **Local Ground-Truth Benchmarks** | **`16/16`** synthetic fixtures (`F01`–`F16`) • **`100%`** 1-to-1 Precision & Recall • **`41/41`** `AuditGate` verified |
 | **Held-Out Routing & Footprint** | **`97.78%`** (`44/45`) routing accuracy • `SKILL.md` **`890` tokens** (`< 3,500` target) |
 
 ---
 
+> [!NOTE]
+> **Optivance is in beta (`v1.1.0-beta.1`).** Everything below is implemented and tested locally, but commands and report formats can still change. Please [open an issue](https://github.com/3bqriino/optivance/issues) when something looks wrong.
+
+## What's New in `v1.1.0-beta.1` (Beta)
+
+| Feature | Command | What it does |
+|---|---|---|
+| **Arabic query intelligence** | `keywords arabic` | Folds hamza / taa marbuta / alef maqsura variants, bridges Arabic and English spellings (سيو = SEO), detects Egyptian / Gulf / Levantine / MSA wording, classifies the searcher's need (information, product, service), and groups differently-worded queries that mean the same thing ("شركة تصميم موقع" = "حد يعمل موقع إلكتروني"). |
+| **Deep competitor analysis** | `competitors deep` | Topics, page types (pricing, FAQ, services, comparisons…), content structure and the strongest internal-link pages competitors have and you don't, turned into content opportunities with evidence URLs. Ranking gaps appear **only** from a `--rankings` export whose every row names its source. |
+| **AI answer-engine readiness** | `geo discoverability` | Can ChatGPT, Gemini / AI Overviews, Claude, Perplexity and Copilot reach and quote each page? Robots rules per engine, snippet blocks, content in raw HTML, question-led answers, sources, dates, authors, structured data, FAQ pages, `llms.txt`. |
+| **AI Tracker** | `geo tracker`, `geo visibility` | Records documented tests (screenshot, share link or saved API response) of whether AI answers actually cite your site, and reports citation rates per platform and prompt against the previous period. Readiness and observed presence are always reported separately. |
+| **Change monitoring** | `monitor watch` | Re-audits on a schedule and alerts when an important page disappears or becomes noindex, an SEO title / H1 / canonical changes, new broken links appear, or indexable pages drop. `--fail-on critical` for schedulers and CI. |
+| **Multi-site client reports** | `clients run` | Audits 10-20+ client sites one after another, compares each with last month, and writes white-label HTML and PDF reports with your agency's name and logo, plus a portfolio overview. |
+| **Local GUI** | `gui` | Paste a URL, start the audit, sort issues by priority, open one to see why it matters and how to fix it, and download HTML / PDF / JSON. |
+
+---
+
 ## What OPTIVANCE Is
 
-**OPTIVANCE** (`v1.0.0-rc.2`) is a modular, security-first, standard-library-first **Agent Skill** and Python CLI for Technical SEO, Search & Content Strategy, AI Search Optimization (**GEO / AEO**), Organic Growth Intelligence, and Measurement/Monitoring. It follows the open [Agent Skills Specification](https://agentskills.io/specification) so AI agents and engineers can run reproducible, evidence-backed workflows without paid SEO subscriptions or mandatory third-party packages.
+**OPTIVANCE** (`v1.1.0-beta.1`, beta) is a modular, security-first, standard-library-first **Agent Skill** and Python CLI for Technical SEO, Search & Content Strategy, AI Search Optimization (**GEO / AEO**), Organic Growth Intelligence, and Measurement/Monitoring. It follows the open [Agent Skills Specification](https://agentskills.io/specification) so AI agents and engineers can run reproducible, evidence-backed workflows without paid SEO subscriptions or mandatory third-party packages.
 
 ### Problems It Addresses
 
@@ -133,6 +150,20 @@ python -m optivance report render audit.json --format html --output report.html
 python -m optivance benchmark run
 python -m optivance eval routing
 python -m optivance compat validate
+
+# v1.1 beta: Arabic intelligence, competitors, AI visibility, monitoring, clients, GUI
+python -m optivance keywords arabic keywords.csv --format markdown
+python -m optivance keywords arabic --query "شركة تصميم موقع" --query "حد يعمل موقع إلكتروني"
+python -m optivance competitors deep --domain https://example.com --competitor https://rival.com --max-pages 40 --format markdown
+python -m optivance geo discoverability https://example.com --max-pages 40
+python -m optivance geo tracker init --site example.com --prompt "أفضل شركة تصميم مواقع في مصر" --platform chatgpt --platform gemini --output plan.json
+python -m optivance geo tracker record --store tracker.jsonl --input observations.json
+python -m optivance geo tracker report --store tracker.jsonl --site example.com --format markdown
+python -m optivance geo visibility https://example.com --store tracker.jsonl
+python -m optivance monitor watch https://example.com --store watch/ --important https://example.com/services/ --fail-on critical
+python -m optivance clients init --output clients.json
+python -m optivance clients run --config clients.json --out client-reports/
+python -m optivance gui
 ```
 
 <details>
@@ -209,7 +240,7 @@ See [SECURITY.md](SECURITY.md) and [docs/security.md](docs/security.md).
 
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) & [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 - **License:** MIT License ([LICENSE](LICENSE), [SOURCES.md](SOURCES.md), [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES))
-- **Changelog:** [CHANGELOG.md](CHANGELOG.md) (`v1.0.0-rc.2` completes real-world remediation across `OPT-01`–`OPT-06`, `F1`–`F3`, and bounded-crawl orphan aggregation)
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md) (`v1.1.0-beta.1` adds Arabic query intelligence, deep competitor analysis, AI readiness + AI Tracker, change monitoring, multi-site client reports and a local GUI)
 
 ---
 
