@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0-beta.1] — Beta: Stores & content
+
+Version moves from `1.1.0-beta.1` to `1.2.0-beta.1` (PEP 440 `1.2.0b1`). First batch of the free roadmap.
+
+### Added
+- **`store audit` command** (`scripts/reporting/store_content.py`): runs the six checks below on one bounded crawl; JSON or Markdown output; `--only`, `--image-checks`, `--gsc-csv`. The same checks run inside `audit`, the GUI and client reports (`store_content_summary` in the audit JSON).
+- **E-commerce SEO** (`scripts/audits/ecommerce.py`): product/category detection (Product markup, `og:type=product`, URL patterns); Product without markup; offers missing price/currency/availability; rating without a count; out-of-stock/discontinued summary; the same product on several URLs without one canonical; product canonicals pointing at the home or a category; product pages without a canonical; missing or reused descriptions. No findings on sites with no product pages.
+- **Faceted navigation** (`scripts/audits/faceted_navigation.py`): parameter roles (filter, sort, view, pagination, session, tracking); indexable multi-filter URLs; filter/sort pages duplicating their base page; reordered filter duplicates and many-combination crawl traps; session IDs and tracking parameters in internal links. Reads raw hrefs because the crawler normalizes parameter order.
+- **Pagination** (`scripts/audits/pagination.py`): `?page=N` and `/page/N/` series; pages 2+ canonicalizing to page 1; missing `<a href>` to the next page; unreachable series pages; `#page=N` fragments. rel=next/prev is reported, never required.
+- **Image SEO** (`scripts/audits/image_seo.py`): file-name and generic alt text, repeated alt text, image sizes from a bounded HEAD sample through the budgeted SSRF-safe client, BMP/TIFF formats, lazy-loaded first image, image-heavy pages without lazy loading.
+- **Content freshness** (`scripts/content/freshness.py`): dates only from JSON-LD, `<meta>`, `<time>` and sitemap `lastmod`; stale articles, past years in titles, past-year and figure sentences to review, inverted publish/update dates, undated articles, and an update queue with a published priority formula.
+- **Keyword cannibalization** (`scripts/content/cannibalization.py`): groups same-topic, same-intent pages (brand and role words removed, series pages with their own topic word kept apart), picks the page to keep and suggests redirect, merge or retarget. Groups are `cannibalization_candidate` until the owner's Search Console rows (landing page + query) show shared queries; the finding then cites `user_export`/`gsc_api` evidence. The sign-in message is included in English and Arabic.
+- HTML extractor: publication/update dates from `<meta>` (`meta_dates`) and `<link rel=next/prev>` (`pagination_links`).
+- `TechnicalAuditReport.sitemap_lastmod` (in memory, not serialized) and `run_technical_audit(..., image_size_checks=, store_content_checks=)`.
+
+### Changed
+- F12 benchmark manifest allows the new Informational "no publish or update date" finding (the fixture's Article markup has no dates). Benchmarks remain 16/16 with 100% precision and recall.
+
 ### Documentation
 - Roadmap for the next five free batches (`v1.2`–`v1.6`) in `docs/roadmap/ROADMAP.md` and `ROADMAP.ar.md`, linked from both READMEs. Features that need the user's own (free) account are marked 🔑 and state that the user must sign in to use them.
 

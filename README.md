@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://optivance.3bqriino.com"><img src="https://img.shields.io/badge/Website-optivance.3bqriino.com-409A5D?style=for-the-badge&labelColor=111110" alt="Official Website" /></a>
-  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/Version-v1.1.0--beta.1-FBC43A?style=for-the-badge&labelColor=111110" alt="Version v1.1.0-beta.1 (beta)" /></a>
+  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/Version-v1.2.0--beta.1-FBC43A?style=for-the-badge&labelColor=111110" alt="Version v1.2.0-beta.1 (beta)" /></a>
   <a href="https://github.com/3bqriino/optivance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/3bqriino/optivance/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=111110&color=409A5D" alt="CI Status" /></a>
 </p>
 
@@ -41,19 +41,32 @@
 
 ## At a Glance
 
-| Dimension | Verified State (`v1.1.0-beta.1`, beta) |
+| Dimension | Verified State (`v1.2.0-beta.1`, beta) |
 |---|---|
 | **Official Website & Docs** | [optivance.3bqriino.com](https://optivance.3bqriino.com) (Bilingual EN / AR) |
 | **Runtime & Dependencies** | Python 3.11+ standard library only — **`0` mandatory third-party packages** (`dependencies = []`) |
 | **Architecture** | **5 Engines** • **26 Modules** • **3 Runtime Tiers** • **5 Draft 2020-12 Schemas** • **4 Safety Modes** |
-| **Test & Security Suites** | **`196/196`** strict tests passing (`-W error`) • **`154`** zero-dep `--without-pip` tests • **`59/59`** security tests |
-| **Local Ground-Truth Benchmarks** | **`16/16`** synthetic fixtures (`F01`–`F16`) • **`100%`** 1-to-1 Precision & Recall • **`41/41`** `AuditGate` verified |
+| **Test & Security Suites** | **`213/213`** strict tests passing (`-W error`) • **`154`** zero-dep `--without-pip` tests • **`59/59`** security tests |
+| **Local Ground-Truth Benchmarks** | **`16/16`** synthetic fixtures (`F01`–`F16`) • **`100%`** 1-to-1 Precision & Recall • **`42/42`** `AuditGate` verified |
 | **Held-Out Routing & Footprint** | **`97.78%`** (`44/45`) routing accuracy • `SKILL.md` **`890` tokens** (`< 3,500` target) |
 
 ---
 
 > [!NOTE]
-> **Optivance is in beta (`v1.1.0-beta.1`).** Everything below is implemented and tested locally, but commands and report formats can still change. Please [open an issue](https://github.com/3bqriino/optivance/issues) when something looks wrong.
+> **Optivance is in beta (`v1.2.0-beta.1`).** Everything below is implemented and tested locally, but commands and report formats can still change. Please [open an issue](https://github.com/3bqriino/optivance/issues) when something looks wrong.
+
+## What's New in `v1.2.0-beta.1` (Beta): Stores & content
+
+One command runs all six checks: `optivance store audit https://your-site.com`. They are also part of `audit`, the GUI and client reports.
+
+| Feature | What it checks |
+|---|---|
+| **E-commerce SEO** | Product and category pages, Product markup (price, currency, stock, rating), the same product on several URLs, out-of-stock and discontinued products, product canonicals, missing or copy-pasted product descriptions. Sites without products are left alone. |
+| **Faceted navigation** | Multi-filter URLs left indexable, sort/filter pages that duplicate the category, filters in a different order, session IDs and tracking parameters in internal links, possible crawl traps. |
+| **Pagination** | Pages 2+ that canonicalize to page 1, pages without an `<a href>` to the next page, pages no link reaches, `#page=2` fragments. |
+| **Keyword cannibalization** | Groups pages that target the same topic, picks the page to keep and suggests redirect, merge or re-targeting. 🔑 **To confirm, sign in to your own Search Console account** and pass your export with `--gsc-csv`; without it a group stays a *candidate*. |
+| **Content freshness** | Article age from the site's own dates (never guessed), past years in titles, sentences with old years or figures to re-check, and an update queue with a transparent priority score. |
+| **Image SEO** | Alt text that is a file name or one generic word, image files over 300 KB (bounded HEAD sample), BMP/TIFF formats, a lazy-loaded first image, image-heavy pages with no lazy loading. |
 
 ## What's New in `v1.1.0-beta.1` (Beta)
 
@@ -75,7 +88,7 @@ Everything planned is **free**. Full plan: [docs/roadmap/ROADMAP.md](docs/roadma
 
 | Batch | Focus | Highlights |
 |---|---|---|
-| `v1.2` | Stores & content | E-commerce SEO, faceted navigation, pagination, keyword cannibalization, content freshness, image SEO |
+| `v1.2` ✅ | Stores & content (**done in `v1.2.0-beta.1`**) | E-commerce SEO, faceted navigation, pagination, keyword cannibalization, content freshness, image SEO |
 | `v1.3` | Structure & links | Internal link suggestions, schema generator, topical authority, crawl budget, E-E-A-T evidence, content quality |
 | `v1.4` | Agency workflow | Tasks manager, project comparison, full white-label, fix suggestions, per-client knowledge base |
 | `v1.5` | Changes & migrations | Migration assistant, competitor change monitor, change impact, SEO experiment tracker |
@@ -87,7 +100,7 @@ Everything planned is **free**. Full plan: [docs/roadmap/ROADMAP.md](docs/roadma
 
 ## What OPTIVANCE Is
 
-**OPTIVANCE** (`v1.1.0-beta.1`, beta) is a modular, security-first, standard-library-first **Agent Skill** and Python CLI for Technical SEO, Search & Content Strategy, AI Search Optimization (**GEO / AEO**), Organic Growth Intelligence, and Measurement/Monitoring. It follows the open [Agent Skills Specification](https://agentskills.io/specification) so AI agents and engineers can run reproducible, evidence-backed workflows without paid SEO subscriptions or mandatory third-party packages.
+**OPTIVANCE** (`v1.2.0-beta.1`, beta) is a modular, security-first, standard-library-first **Agent Skill** and Python CLI for Technical SEO, Search & Content Strategy, AI Search Optimization (**GEO / AEO**), Organic Growth Intelligence, and Measurement/Monitoring. It follows the open [Agent Skills Specification](https://agentskills.io/specification) so AI agents and engineers can run reproducible, evidence-backed workflows without paid SEO subscriptions or mandatory third-party packages.
 
 ### Problems It Addresses
 

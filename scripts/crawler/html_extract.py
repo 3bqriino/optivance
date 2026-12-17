@@ -30,6 +30,21 @@ _VOID_TAGS: frozenset[str] = frozenset(
 )
 
 
+_META_DATE_KEYS = frozenset(
+    {
+        "article:published_time",
+        "article:modified_time",
+        "og:updated_time",
+        "date",
+        "pubdate",
+        "publish_date",
+        "last-modified",
+        "dcterms.modified",
+        "dcterms.created",
+    }
+)
+
+
 @dataclass(frozen=True)
 class ExtractedHeading:
     level: int  # 1..6
@@ -88,6 +103,10 @@ class ExtractedHTML:
     list_count: int = 0
     table_count: int = 0
     time_datetimes: list[str] = field(default_factory=list)
+    # Publication/update dates declared in <meta> (article:published_time, article:modified_time, ...).
+    meta_dates: dict[str, str] = field(default_factory=dict)
+    # <link rel="next"/"prev"> targets (resolved). Google no longer uses them; recorded for reporting only.
+    pagination_links: dict[str, str] = field(default_factory=dict)
 
 
 class _SEOHTMLParser(HTMLParser):
@@ -363,6 +382,9 @@ class _SEOHTMLParser(HTMLParser):
         prop = attr_map.get("property", "").strip().lower()
         content = attr_map.get("content", "").strip()
 
+        date_key = prop if prop in _META_DATE_KEYS else (name if name in _META_DATE_KEYS else "")
+        if date_key and content:
+            self.result.meta_dates.setdefault(date_key, content)
         if name == "description":
             self.result.meta_descriptions.append(content)
         elif name in ("robots", "googlebot", "bingbot"):
@@ -390,6 +412,9 @@ class _SEOHTMLParser(HTMLParser):
             hl = attr_map.get("hreflang", "").strip()
             if hl:
                 self.result.hreflang_links.append((hl, urljoin(self.base_url, href)))
+        for rel_name in ("next", "prev"):
+            if rel_name in rels and href:
+                self.result.pagination_links.setdefault(rel_name, urljoin(self.base_url, href))
         if "stylesheet" in rels and href and self._in_head:
             media = attr_map.get("media", "").strip().lower()
             if media in ("", "all", "screen"):
