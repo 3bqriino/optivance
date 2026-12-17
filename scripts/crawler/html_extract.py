@@ -83,6 +83,11 @@ class ExtractedHTML:
     render_blocking_stylesheets: list[str] = field(default_factory=list)
     visible_text_sample: str = ""
     visible_text_word_count: int = 0
+    # (level, heading text, lead text) for H2-H4 sections: the first visible text after each heading.
+    heading_sections: list[tuple[int, str, str]] = field(default_factory=list)
+    list_count: int = 0
+    table_count: int = 0
+    time_datetimes: list[str] = field(default_factory=list)
 
 
 class _SEOHTMLParser(HTMLParser):
@@ -110,6 +115,17 @@ class _SEOHTMLParser(HTMLParser):
         self._microdata_stack: list[tuple[int, ExtractedMicrodataItem]] = []
         self._tag_depth = 0
         self._active_itemprop: tuple[int, str, list[str]] | None = None
+        self._section: tuple[int, str, list[str], int] | None = None  # (level, heading, lead chunks, lead length)
+
+    _SECTION_LEAD_CHARS = 320
+    _MAX_SECTIONS = 60
+
+    def _close_section(self) -> None:
+        if self._section is not None and len(self.result.heading_sections) < self._MAX_SECTIONS:
+            level, heading, chunks, _ = self._section
+            lead = " ".join(" ".join(chunks).split())[: self._SECTION_LEAD_CHARS]
+            self.result.heading_sections.append((level, heading, lead))
+        self._section = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         t = tag.lower()
@@ -147,8 +163,17 @@ class _SEOHTMLParser(HTMLParser):
         elif t == "link":
             self._handle_link(attr_map)
         elif t in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self._close_section()
             self._heading_level = int(t[1])
             self._heading_buf = []
+        elif t in ("ul", "ol"):
+            self.result.list_count += 1
+        elif t == "table":
+            self.result.table_count += 1
+        elif t == "time":
+            dt = attr_map.get("datetime", "").strip()
+            if dt and len(self.result.time_datetimes) < 20:
+                self.result.time_datetimes.append(dt)
         elif t == "a":
             self._in_anchor = True
             self._anchor_attrs = attr_map
@@ -236,6 +261,8 @@ class _SEOHTMLParser(HTMLParser):
         elif t in ("h1", "h2", "h3", "h4", "h5", "h6") and self._heading_level is not None:
             text = " ".join("".join(self._heading_buf).split())
             self.result.headings.append(ExtractedHeading(level=self._heading_level, text=text))
+            if 2 <= self._heading_level <= 4 and text:
+                self._section = (self._heading_level, text, [], 0)
             self._heading_level = None
             self._heading_buf = []
         elif t == "a" and self._in_anchor:
@@ -318,6 +345,13 @@ class _SEOHTMLParser(HTMLParser):
             elif data.strip() or any(ch.isspace() for ch in data):
                 self._prev_ended_in_word = False
 
+            if self._section is not None and self._heading_level is None and self._section[3] < self._SECTION_LEAD_CHARS:
+                piece = " ".join(data.split())
+                if piece:
+                    lvl, head, chunks, ln = self._section
+                    chunks.append(piece)
+                    self._section = (lvl, head, chunks, ln + len(piece) + 1)
+
             if self._text_len < 4000:
                 cleaned = " ".join(data.split())
                 if cleaned:
@@ -368,6 +402,7 @@ def extract_html_signals(html: str | bytes, *, base_url: str) -> ExtractedHTML:
     parser = _SEOHTMLParser(base_url=base_url)
     parser.feed(text)
     parser.close()
+    parser._close_section()
     parser.result.visible_text_sample = " ".join(parser._text_chunks)[:4000]
     parser.result.visible_text_word_count = parser._word_count
     return parser.result

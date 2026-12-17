@@ -224,6 +224,8 @@ class TechnicalAuditReport:
     crawl_metadata: dict[str, Any]
     execution_mode: str
     content_signals_summary: dict[str, Any] = field(default_factory=dict)
+    # In-memory crawl for follow-up analyses (monitoring, GUI); never serialized.
+    crawl: Any = field(default=None, repr=False, compare=False)
 
     def to_dict(self) -> dict[str, Any]:
         return redact_data(
@@ -257,6 +259,7 @@ def run_technical_audit(
     local_targets_env: str | None = None,
     max_requests: int = 100,
     max_execution_seconds: float = 120.0,
+    extra_seed_urls: list[str] | None = None,
 ) -> TechnicalAuditReport:
     """Execute a complete, bounded, zero-dependency Tier 1 Technical SEO audit."""
     parsed_target = validate_url_syntax(target_url)
@@ -359,6 +362,7 @@ def run_technical_audit(
             respect_robots_txt=True,
             user_agent=user_agent,
         ),
+        extra_seed_urls=extra_seed_urls,
         sitemap_urls=discovered_sm_urls,
         sitemap_hreflangs=sm_hreflangs,
         robots_override=robots_res.parser,
@@ -504,6 +508,7 @@ def run_technical_audit(
         website_profile["additional_languages"] = additional_languages
 
     return TechnicalAuditReport(
+        crawl=crawl,
         website_profile=website_profile,
         url_inventory=crawl.inventory_records,
         findings=accepted_findings,

@@ -63,6 +63,24 @@ DOCUMENTED_CRAWLERS: dict[str, tuple[str, str, str, str]] = {
         "Perplexity search index & citation retrieval crawler; blocking reduces citation visibility in Perplexity.",
         "https://docs.perplexity.ai/guides/bots",
     ),
+    "Claude-SearchBot": (
+        "ai_search_retrieval_crawler",
+        "Anthropic",
+        "Anthropic search crawler used to improve answer quality in Claude search; blocking can reduce Claude citations.",
+        "https://support.anthropic.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+    ),
+    "Claude-User": (
+        "ai_user_triggered_crawler",
+        "Anthropic",
+        "Fetches pages when a Claude user asks; blocking prevents on-demand retrieval in Claude.",
+        "https://support.anthropic.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+    ),
+    "Perplexity-User": (
+        "ai_user_triggered_crawler",
+        "Perplexity",
+        "User-triggered retrieval in Perplexity answers.",
+        "https://docs.perplexity.ai/guides/bots",
+    ),
     "CCBot": (
         "ai_training_crawler",
         "Common Crawl",

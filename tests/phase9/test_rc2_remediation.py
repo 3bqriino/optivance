@@ -254,19 +254,19 @@ class TestOPT05LocalTargetsAndOPT06EntityConsistencyAndPhaseDAndE(unittest.TestC
             self.assertEqual(orphan_findings[0]["severity"], "Informational")
             self.assertGreaterEqual(orphan_findings[0]["affected_url_count"], 10)
 
-    def test_phase_e_version_consistency_1_0_0_rc_2(self) -> None:
-        self.assertEqual(__version__, "1.0.0-rc.2")
-        self.assertEqual(PEP440_VERSION, "1.0.0rc2")
+    def test_phase_e_version_consistency(self) -> None:
+        self.assertEqual(__version__, "1.1.0-beta.1")
+        self.assertEqual(PEP440_VERSION, "1.1.0b1")
         pyproj = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-        self.assertEqual(pyproj["project"]["version"], "1.0.0rc2")
+        self.assertEqual(pyproj["project"]["version"], "1.1.0b1")
         skill = (REPO_ROOT / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn('version: "1.0.0-rc.2"', skill)
+        self.assertIn('version: "1.1.0-beta.1"', skill)
         buf = io.StringIO()
         with self.assertRaises(SystemExit) as cm:
             with redirect_stdout(buf):
                 cli_main(["--version"])
         self.assertEqual(cm.exception.code, 0)
-        self.assertIn("1.0.0-rc.2", buf.getvalue())
+        self.assertIn("1.1.0-beta.1", buf.getvalue())
 
 
 if __name__ == "__main__":
