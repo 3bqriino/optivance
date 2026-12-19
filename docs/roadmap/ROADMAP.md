@@ -37,7 +37,9 @@ Run it with `optivance store audit https://your-site.com` (also part of `audit`,
 | 10 | Content freshness | Old articles from publish/update dates, sentences with years or figures to review, update priority | `html_extract.time_datetimes`, `content_audit.py` |
 | 17 | Image SEO | Alt text, large files, formats, dimensions, lazy loading | `on_page.py` |
 
-## Batch 2: v1.3 "Structure & links"
+## Batch 2: v1.3 "Structure & links" ✅ Done in `v1.3.0-beta.1`
+
+Run it with `optivance structure audit https://your-site.com` (also part of `audit`, the GUI and client reports).
 
 | # | Feature | What it does | Builds on |
 |---|---|---|---|
@@ -88,4 +90,4 @@ Search Console, Bing and GA4 adapters already exist in `integrations/` for perfo
 
 ## Already done (not repeated)
 
-E-commerce SEO, faceted navigation, pagination, keyword cannibalization (🔑 confirmed with your Search Console export), content freshness, image SEO (v1.2), Arabic SEO, competitor analysis, AI visibility and AI Tracker, multi-site client reports, change monitoring, GUI, redirect chains, orphan pages, hreflang, month-over-month comparison, content briefs.
+Internal link suggestions, schema generator, topical authority, crawl budget, E-E-A-T evidence, content quality (v1.3), E-commerce SEO, faceted navigation, pagination, keyword cannibalization (🔑 confirmed with your Search Console export), content freshness, image SEO (v1.2), Arabic SEO, competitor analysis, AI visibility and AI Tracker, multi-site client reports, change monitoring, GUI, redirect chains, orphan pages, hreflang, month-over-month comparison, content briefs.

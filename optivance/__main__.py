@@ -494,6 +494,23 @@ def build_parser() -> argparse.ArgumentParser:
     st_aud.add_argument("--format", choices=("json", "markdown"), default="json")
     st_aud.add_argument("--output", type=str, default=None)
 
+    # 23. Structure & links (v1.3)
+    sl_p = sub.add_parser("structure", help="Internal links, schema generator, topics, crawl budget, E-E-A-T, content quality.")
+    sl_sub = sl_p.add_subparsers(dest="structure_action", required=True)
+    sl_aud = sl_sub.add_parser("audit", help="Run the v1.3 Structure & links checks on a website.")
+    sl_aud.add_argument("url")
+    sl_aud.add_argument("--max-pages", type=int, default=60)
+    sl_aud.add_argument("--max-depth", type=_non_negative_int, default=3)
+    sl_aud.add_argument("--max-seconds", type=_positive_finite_float, default=180.0)
+    sl_aud.add_argument("--only", action="append", default=[],
+                        choices=("internal_links", "schema", "topical_authority", "crawl_budget", "eeat", "content_quality"),
+                        help="Run only these checks (repeatable).")
+    sl_aud.add_argument("--log", default=None, help="Optional server access log (common/combined format) for crawl budget.")
+    sl_aud.add_argument("--schema-dir", default=None, help="Also write each generated JSON-LD block to this folder.")
+    sl_aud.add_argument("--allow-local-targets", action="store_true")
+    sl_aud.add_argument("--format", choices=("json", "markdown"), default="json")
+    sl_aud.add_argument("--output", type=str, default=None)
+
     # 21. Local GUI (v1.1)
     gui_p = sub.add_parser("gui", help="Open the local Optivance web interface.")
     gui_p.add_argument("--port", type=int, default=0)
@@ -548,6 +565,43 @@ def _render_arabic_markdown(res: dict[str, Any]) -> str:
                      f"{p['dialect']['dialect']} | {', '.join(p['concepts'])} |")
     lines += ["", f"> {res['meaning_groups']['disclaimer']}", ""]
     return "\n".join(lines)
+
+
+def _render_structure_markdown(res: dict[str, Any]) -> str:
+    c = res["checks"]
+    lines = ["# Optivance: Structure & links", "", f"- Target: `{res['target']}`",
+             f"- Pages processed: `{res['pages_processed']}`", ""]
+    if "internal_links" in c:
+        il = c["internal_links"]
+        lines.append(f"- Internal link suggestions: `{il['suggestions']}` (weak pages: {il['weak_pages']}, vague anchors: {il['vague_anchors']})")
+    if "schema" in c:
+        sc = c["schema"]["summary"]
+        lines.append(f"- Schema suggestions: `{sc['suggestions']}` on {sc['pages_with_suggestions']} page(s) {sc['by_type']}")
+    if "topical_authority" in c:
+        lines.append(f"- Topics mapped: `{c['topical_authority']['topics']}`")
+    if "crawl_budget" in c:
+        cb = c["crawl_budget"]
+        lines.append(f"- Crawl waste: `{round(100 * cb['wasted_share'])}%` of {cb['urls_fetched']} fetched URLs")
+    if "eeat" in c:
+        e = c["eeat"]
+        lines.append(f"- Trust evidence: about={e['about_page']}, contact={e['contact_page']}, articles with author "
+                     f"{e['articles_with_author']}/{e['articles_checked']}, with sources {e['articles_with_sources']}/{e['articles_checked']}")
+    if "content_quality" in c:
+        q = c["content_quality"]
+        lines.append(f"- Content quality: near-duplicate pairs {q['near_duplicate_pairs']}, unanswered questions "
+                     f"{q['unanswered_question_headings']}, thin articles {q['thin_articles']}")
+    lines += ["", f"## Findings ({len(res['findings'])})", "", "| Severity | Category | URL | Title |", "|---|---|---|---|"]
+    for f in res["findings"]:
+        lines.append(f"| {f['severity']} | `{f['category']}` | `{f['affected_url']}` | {f['finding_title']} |")
+    if c.get("internal_links", {}).get("links"):
+        lines += ["", "## Link suggestions", "", "| From | To | Anchor |", "|---|---|---|"]
+        for s in c["internal_links"]["links"][:20]:
+            lines.append(f"| `{s['from']}` | `{s['to']}` | {s['anchor']} |")
+    if c.get("topical_authority", {}).get("map"):
+        lines += ["", "## Topics", "", "| Topic | Pages | Hub | Hub coverage | Gaps |", "|---|---:|---|---:|---|"]
+        for t in c["topical_authority"]["map"][:15]:
+            lines.append(f"| {t['topic']} | {t['pages']} | `{t['hub']}` | {t['hub_coverage']} | {', '.join(t['gap_candidates']) or '-'} |")
+    return "\n".join(lines) + "\n"
 
 
 def _render_store_markdown(res: dict[str, Any]) -> str:
@@ -960,6 +1014,40 @@ def main(argv: list[str] | None = None) -> int:
             rendered = (
                 render_competitors_markdown(rep) if args.format == "markdown" else dumps_deterministic(rep, indent=2) + "\n"
             )
+            _write_output(rendered, args.output)
+            return 0
+
+        if args.command == "structure" and args.structure_action == "audit":
+            from scripts.audits.crawl_budget import read_access_log
+            from scripts.core.audit_gate import AuditGate, ExecutionMode
+            from scripts.reporting.structure_links import CHECKS as ST_CHECKS
+            from scripts.reporting.structure_links import run_structure_checks
+            from scripts.reporting.technical_audit import deduplicate_and_prioritize_findings
+
+            log_summary = read_access_log(args.log) if args.log else None
+            client = _make_client(max_requests=args.max_pages * 2 + 40, max_seconds=args.max_seconds,
+                                  allow_local_targets=args.allow_local_targets, seed_url=args.url)
+            audit = run_technical_audit(args.url, http_client=client, max_pages=args.max_pages, max_depth=args.max_depth,
+                                        store_content_checks=False, structure_checks=False)
+            if audit.crawl_metadata.get("seed_policy_blocked"):
+                raise URLValidationError(
+                    f"Seed URL was blocked by safety policy ({audit.crawl_metadata.get('seed_block_reason')}). "
+                    "Pass --allow-local-targets for controlled local testing.",
+                    reason=str(audit.crawl_metadata.get("seed_block_reason") or "policy_blocked"),
+                )
+            checks = run_structure_checks(audit.crawl, log_summary=log_summary, only=args.only or ST_CHECKS)
+            gate = AuditGate(default_mode=ExecutionMode.DISCOVERY)
+            accepted = [f for f in deduplicate_and_prioritize_findings(checks.pop("findings"))
+                        if gate.evaluate_finding(f, execution_mode=ExecutionMode.DISCOVERY).allowed]
+            if args.schema_dir and "schema" in checks:
+                out_dir = Path(args.schema_dir)
+                out_dir.mkdir(parents=True, exist_ok=True)
+                for i, sug in enumerate(checks["schema"]["suggestions"], start=1):
+                    (out_dir / f"{i:03d}-{sug['type']}.json").write_text(sug["jsonld_text"] + "\n", encoding="utf-8")
+            result = {"target": args.url, "pages_processed": audit.crawl_metadata.get("pages_processed"),
+                      "server_log": "provided" if log_summary else "not_provided", "checks": checks, "findings": accepted}
+            rendered = (_render_structure_markdown(result) if args.format == "markdown"
+                        else dumps_deterministic(result, indent=2) + "\n")
             _write_output(rendered, args.output)
             return 0
 
