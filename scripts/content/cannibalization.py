@@ -77,6 +77,16 @@ def brand_terms(crawl: CrawlResult) -> set[str]:
         if urlsplit(url).path in {"", "/"} and title:
             segments = [seg for seg in _TITLE_SEP.split(title) if seg.strip()]
             brand |= _terms(min(segments, key=len) if len(segments) > 1 else title)
+    # A title segment repeated on 2+ pages ("Topic | Brand") is the brand, not a topic.
+    seg_counts: dict[str, int] = defaultdict(int)
+    for url, page in ok_pages(crawl):
+        segs = [x.strip().casefold() for x in _TITLE_SEP.split((page.extracted.title or "").strip()) if x.strip()]  # type: ignore[union-attr]
+        if len(segs) > 1:
+            for seg in set(segs):
+                seg_counts[seg] += 1
+    for seg, n in seg_counts.items():
+        if n >= 2:
+            brand |= _terms(seg)
     if len(titles) >= 5:
         counts: dict[str, int] = defaultdict(int)
         for ts in titles:

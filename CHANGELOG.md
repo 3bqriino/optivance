@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.3.0-beta.1] — Beta: Structure & links, redesigned GUI
+
+Version moves from `1.2.0-beta.1` to `1.3.0-beta.1` (PEP 440 `1.3.0b1`). Second batch of the free roadmap.
+
+### Added
+- **`structure audit` command** (`scripts/reporting/structure_links.py`): the six checks below on one bounded crawl; JSON or Markdown; `--only`, `--log`, `--schema-dir`. Also inside `audit` (`structure_summary`), the GUI and client reports.
+- **Internal link suggestions** (`scripts/audits/internal_links.py`): a target is suggested when >= 75% of its title/H1 topic words appear in the source's own text (template words on most pages removed); same language only; listing and utility pages excluded as sources; max 3 per source and 5 per target; weak pages (0-1 inbound links) with ready suggestions; vague anchor text (EN/AR).
+- **Schema generator** (`scripts/audits/schema_generator.py`): Organization/WebSite on home pages, BlogPosting for articles (declared dates and authors only), Product with offer placeholders, BreadcrumbList from crawled parent pages, FAQPage from answered question headings (with Google's current FAQ scope note), AboutPage/ContactPage; `FILL_IN` placeholders; required-property check.
+- **Topical authority map** (`scripts/content/topical_authority.py`): topics from shared title/H1 terms (brand, modifier and template words removed), hub page, hub coverage, link density, isolated pages, sub-topics and gap candidates.
+- **Crawl budget** (`scripts/audits/crawl_budget.py`): wasted share of fetched URLs, internal links to redirects, byte-identical pages, and a bounded common/combined access-log parser with per-bot hits labelled "claimed by user-agent".
+- **E-E-A-T evidence** (`scripts/content/eeat.py`): About/Contact/privacy/editorial/author pages from crawled pages and links, authors from JSON-LD, `<meta name="author">` or bylines, declared dates and external sources per article. Site findings need 2+ article pages.
+- **Content quality** (`scripts/content/content_quality.py`): near-duplicate pages after removing template words, question headings without a direct answer, skipped heading levels, thin articles (short and no lists, tables or images).
+- Shared page signals (`scripts/content/page_signals.py`): home and language roots, listing pages (section indexes, archives, `/desks/`, `/series/`), article detection, distinctive words.
+- HTML extractor: `<meta name="author">` and `<link rel="author">`.
+- **Redesigned GUI** (`scripts/gui/ui_html.py`): dark Optivance identity, health ring, severity bar, issue search, tabs for Stores & content, Structure & links (link suggestions, topic map, E-E-A-T checklist, copy-ready schema with clipboard fallback) and AI; still a single file with no external assets.
+
+### Changed
+- Cannibalization brand detection also treats title segments repeated across pages ("Topic | Brand") as brand words.
+- Freshness skips home and listing pages, which embed other pages' dates.
+
+
 ## [1.2.0-beta.1] — Beta: Stores & content
 
 Version moves from `1.1.0-beta.1` to `1.2.0-beta.1` (PEP 440 `1.2.0b1`). First batch of the free roadmap.
@@ -81,6 +102,27 @@ Optivance is now labelled **beta**. Version moves from `1.0.0-rc.2` to `1.1.0-be
 - Produced final Phase 9 QA, security, license, dependency, GitHub readiness, and release-candidate reports under `reports/phase-9/`.
 
 ## [Unreleased]
+
+## [1.3.0-beta.1] — Beta: Structure & links, redesigned GUI
+
+Version moves from `1.2.0-beta.1` to `1.3.0-beta.1` (PEP 440 `1.3.0b1`). Second batch of the free roadmap.
+
+### Added
+- **`structure audit` command** (`scripts/reporting/structure_links.py`): the six checks below on one bounded crawl; JSON or Markdown; `--only`, `--log`, `--schema-dir`. Also inside `audit` (`structure_summary`), the GUI and client reports.
+- **Internal link suggestions** (`scripts/audits/internal_links.py`): a target is suggested when >= 75% of its title/H1 topic words appear in the source's own text (template words on most pages removed); same language only; listing and utility pages excluded as sources; max 3 per source and 5 per target; weak pages (0-1 inbound links) with ready suggestions; vague anchor text (EN/AR).
+- **Schema generator** (`scripts/audits/schema_generator.py`): Organization/WebSite on home pages, BlogPosting for articles (declared dates and authors only), Product with offer placeholders, BreadcrumbList from crawled parent pages, FAQPage from answered question headings (with Google's current FAQ scope note), AboutPage/ContactPage; `FILL_IN` placeholders; required-property check.
+- **Topical authority map** (`scripts/content/topical_authority.py`): topics from shared title/H1 terms (brand, modifier and template words removed), hub page, hub coverage, link density, isolated pages, sub-topics and gap candidates.
+- **Crawl budget** (`scripts/audits/crawl_budget.py`): wasted share of fetched URLs, internal links to redirects, byte-identical pages, and a bounded common/combined access-log parser with per-bot hits labelled "claimed by user-agent".
+- **E-E-A-T evidence** (`scripts/content/eeat.py`): About/Contact/privacy/editorial/author pages from crawled pages and links, authors from JSON-LD, `<meta name="author">` or bylines, declared dates and external sources per article. Site findings need 2+ article pages.
+- **Content quality** (`scripts/content/content_quality.py`): near-duplicate pages after removing template words, question headings without a direct answer, skipped heading levels, thin articles (short and no lists, tables or images).
+- Shared page signals (`scripts/content/page_signals.py`): home and language roots, listing pages (section indexes, archives, `/desks/`, `/series/`), article detection, distinctive words.
+- HTML extractor: `<meta name="author">` and `<link rel="author">`.
+- **Redesigned GUI** (`scripts/gui/ui_html.py`): dark Optivance identity, health ring, severity bar, issue search, tabs for Stores & content, Structure & links (link suggestions, topic map, E-E-A-T checklist, copy-ready schema with clipboard fallback) and AI; still a single file with no external assets.
+
+### Changed
+- Cannibalization brand detection also treats title segments repeated across pages ("Topic | Brand") as brand words.
+- Freshness skips home and listing pages, which embed other pages' dates.
+
 
 ### Added — Merged Phase 7 + Phase 8 (Measurement, Integrations, Monitoring, Benchmarking & Cross-Agent Validation)
 - Implemented Module 7.1 Provider Integration Foundation (`integrations/base.py`, `integrations/auth.py`): `ProviderAdapter`, 5-tier `FallbackLadder`, `QuotaTracker` with optional JSON persistence, opt-in `ProviderRegistry`, and least-privilege OAuth 2.0 read-only credential helpers.

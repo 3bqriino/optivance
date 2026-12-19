@@ -24,6 +24,7 @@ from scripts.discovery.robots_parser import fetch_and_parse_robots
 from scripts.discovery.sitemap_index import discover_sitemaps_from_url
 from scripts.performance.cwv_evidence import collect_local_performance_observations
 from scripts.reporting.store_content import run_store_content_checks
+from scripts.reporting.structure_links import run_structure_checks
 from scripts.search.keyword_research import detect_query_language
 
 _SEVERITY_RANK = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3, "Informational": 4}
@@ -227,6 +228,8 @@ class TechnicalAuditReport:
     content_signals_summary: dict[str, Any] = field(default_factory=dict)
     # v1.2 "Stores & content" summaries (e-commerce, facets, pagination, images, freshness, cannibalization).
     store_content_summary: dict[str, Any] = field(default_factory=dict)
+    # v1.3 "Structure & links" summaries (internal links, schema, topics, crawl budget, E-E-A-T, quality).
+    structure_summary: dict[str, Any] = field(default_factory=dict)
     # In-memory crawl for follow-up analyses (monitoring, GUI); never serialized.
     crawl: Any = field(default=None, repr=False, compare=False)
     sitemap_lastmod: dict[str, str] = field(default_factory=dict, repr=False, compare=False)
@@ -243,6 +246,7 @@ class TechnicalAuditReport:
                 "structured_data_entities": self.structured_data_entities,
                 "content_signals_summary": self.content_signals_summary,
                 "store_content_summary": self.store_content_summary,
+                "structure_summary": self.structure_summary,
                 "performance_evidence": self.performance_evidence,
                 "url_inventory": self.url_inventory,
                 "findings": self.findings,
@@ -267,6 +271,7 @@ def run_technical_audit(
     extra_seed_urls: list[str] | None = None,
     image_size_checks: int = 15,
     store_content_checks: bool = True,
+    structure_checks: bool = True,
 ) -> TechnicalAuditReport:
     """Execute a complete, bounded, zero-dependency Tier 1 Technical SEO audit."""
     parsed_target = validate_url_syntax(target_url)
@@ -393,6 +398,13 @@ def run_technical_audit(
         )
         raw_findings.extend(sc.pop("findings"))
         store_content_summary = sc
+
+    # v1.3 Structure & links: internal links, schema, topical authority, crawl budget, E-E-A-T, quality
+    structure_summary: dict[str, Any] = {}
+    if structure_checks and not crawl.seed_policy_blocked:
+        st = run_structure_checks(crawl)
+        raw_findings.extend(st.pop("findings"))
+        structure_summary = st
 
     # OPT-04: Emit one sitewide Informational finding if no sitemap found after attempting conventional paths
     if sitemap_discovery_source == "none" and sitemap_attempted and not crawl.seed_policy_blocked:
@@ -570,6 +582,7 @@ def run_technical_audit(
         ],
         content_signals_summary=content_signals_summary,
         store_content_summary=store_content_summary,
+        structure_summary=structure_summary,
         performance_evidence=perf_bundle.to_dict(),
         crawl_metadata={
             "seed_url": redact_url(crawl.seed_url),

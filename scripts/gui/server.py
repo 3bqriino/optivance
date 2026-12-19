@@ -71,6 +71,13 @@ def _job_view(job: dict[str, Any]) -> dict[str, Any]:
         m = job["model"]
         view["summary"] = m["summary"]
         view["findings"] = m["findings"]
+        audit = job.get("audit") or {}
+        view["store"] = audit.get("store_content_summary") or {}
+        st = dict(audit.get("structure_summary") or {})
+        if st.get("schema"):
+            st["schema"] = {"summary": st["schema"].get("summary", {}),
+                            "suggestions": st["schema"].get("suggestions", [])[:30]}
+        view["structure"] = st
         d = m.get("discoverability")
         if d:
             view["ai"] = {k: d.get(k) for k in ("readiness_score", "engines", "site_checks", "priorities",

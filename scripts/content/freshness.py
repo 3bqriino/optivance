@@ -133,9 +133,13 @@ def analyze_freshness(
     past_year_titles: list[dict[str, Any]] = []
     inverted: list[dict[str, Any]] = []
 
+    from scripts.content.page_signals import is_home, is_listing  # local import: page_signals imports this package
+
     for url, page in ok_pages(crawl):
         ext = page.extracted
         assert ext is not None
+        if is_home(url) or is_listing(url, page):
+            continue  # home and index pages change constantly and embed other pages' dates
         is_article = bool(nodes_of_type(page, *_ARTICLE_TYPES)) or "article:published_time" in ext.meta_dates
         dates = page_dates(page, sitemap_lastmod=lastmods.get(url))
         pub, mod = dates["published"], dates["modified"]

@@ -107,6 +107,9 @@ class ExtractedHTML:
     meta_dates: dict[str, str] = field(default_factory=dict)
     # <link rel="next"/"prev"> targets (resolved). Google no longer uses them; recorded for reporting only.
     pagination_links: dict[str, str] = field(default_factory=dict)
+    # <meta name="author"> and <link rel="author"> (E-E-A-T evidence).
+    meta_author: str | None = None
+    author_links: list[str] = field(default_factory=list)
 
 
 class _SEOHTMLParser(HTMLParser):
@@ -385,6 +388,8 @@ class _SEOHTMLParser(HTMLParser):
         date_key = prop if prop in _META_DATE_KEYS else (name if name in _META_DATE_KEYS else "")
         if date_key and content:
             self.result.meta_dates.setdefault(date_key, content)
+        if name == "author" and content and self.result.meta_author is None:
+            self.result.meta_author = content
         if name == "description":
             self.result.meta_descriptions.append(content)
         elif name in ("robots", "googlebot", "bingbot"):
@@ -412,6 +417,8 @@ class _SEOHTMLParser(HTMLParser):
             hl = attr_map.get("hreflang", "").strip()
             if hl:
                 self.result.hreflang_links.append((hl, urljoin(self.base_url, href)))
+        if "author" in rels and href and len(self.result.author_links) < 5:
+            self.result.author_links.append(urljoin(self.base_url, href))
         for rel_name in ("next", "prev"):
             if rel_name in rels and href:
                 self.result.pagination_links.setdefault(rel_name, urljoin(self.base_url, href))
