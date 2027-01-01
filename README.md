@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://optivance.3bqriino.com"><img src="https://img.shields.io/badge/Website-optivance.3bqriino.com-409A5D?style=for-the-badge&labelColor=111110" alt="Official Website" /></a>
-  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/Version-v1.3.0--beta.1-FBC43A?style=for-the-badge&labelColor=111110" alt="Version v1.3.0-beta.1 (beta)" /></a>
+  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/Version-v1.5.0--beta.1-FBC43A?style=for-the-badge&labelColor=111110" alt="Version v1.5.0-beta.1 (beta)" /></a>
   <a href="https://github.com/3bqriino/optivance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/3bqriino/optivance/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=111110&color=409A5D" alt="CI Status" /></a>
 </p>
 
@@ -41,19 +41,43 @@
 
 ## At a Glance
 
-| Dimension | Verified State (`v1.3.0-beta.1`, beta) |
+| Dimension | Verified State (`v1.5.0-beta.1`, beta) |
 |---|---|
 | **Official Website & Docs** | [optivance.3bqriino.com](https://optivance.3bqriino.com) (Bilingual EN / AR) |
 | **Runtime & Dependencies** | Python 3.11+ standard library only — **`0` mandatory third-party packages** (`dependencies = []`) |
 | **Architecture** | **5 Engines** • **26 Modules** • **3 Runtime Tiers** • **5 Draft 2020-12 Schemas** • **4 Safety Modes** |
-| **Test & Security Suites** | **`223/223`** strict tests passing (`-W error`) • **`154`** zero-dep `--without-pip` tests • **`59/59`** security tests |
-| **Local Ground-Truth Benchmarks** | **`16/16`** synthetic fixtures (`F01`–`F16`) • **`100%`** 1-to-1 Precision & Recall • **`42/42`** `AuditGate` verified |
+| **Test & Security Suites** | **`253/253`** strict tests passing (`-W error`) • **`154`** zero-dep `--without-pip` tests • **`59/59`** security tests |
+| **Local Ground-Truth Benchmarks** | **`16/16`** synthetic fixtures (`F01`–`F16`) • **`100%`** 1-to-1 Precision & Recall • **`41/41`** `AuditGate` verified |
 | **Held-Out Routing & Footprint** | **`97.78%`** (`44/45`) routing accuracy • `SKILL.md` **`890` tokens** (`< 3,500` target) |
 
 ---
 
 > [!NOTE]
-> **Optivance is in beta (`v1.3.0-beta.1`).** Everything below is implemented and tested locally, but commands and report formats can still change. Please [open an issue](https://github.com/3bqriino/optivance/issues) when something looks wrong.
+> **Optivance is in beta (`v1.5.0-beta.1`).** Everything below is implemented and tested locally, but commands and report formats can still change. Please [open an issue](https://github.com/3bqriino/optivance/issues) when something looks wrong.
+
+## What's New in `v1.5.0-beta.1` (Beta): Agency workflow, changes & migrations
+
+Two batches in one release (v1.4 and v1.5). Everything is stored in local files on your computer.
+
+**Agency workflow (v1.4)**
+
+| Feature | Command | What it does |
+|---|---|---|
+| **Fix proposals** | `fixes suggest` / `apply` / `revert` | Cause, before/after and ready code for titles, descriptions, canonicals, redirected links, schema and more. Optivance never edits your live site. `apply` changes only a local folder of HTML files, only the proposals you name, with a log, a backup and a way back. |
+| **Tasks** | `tasks sync` / `list` / `update` / `export` | Each issue becomes a task with priority, owner, due date, status and notes, plus CSV export. A closed task reopens if its issue comes back. |
+| **Project comparison** | `projects compare` | All clients side by side and each one's progress over the months, from reports you already have. |
+| **Knowledge base** | `kb add` / `list` / `search` | Decisions, recommendations, reports, finished tasks and experiments per client, searchable in Arabic and English. |
+| **White-label reports** | `clients run` | Your colors, contact details and logo, with no mention of Optivance unless you turn it on, and an optional work plan. |
+
+**Changes & migrations (v1.5)**
+
+| Feature | Command | What it does |
+|---|---|---|
+| **Migration assistant** | `migrate snapshot` / `map` / `check` / `rules` / `compare` | Saves the old site, suggests a redirect map, finds loops, chains and missing pages, writes rules for Cloudflare, Netlify, Nginx or Apache, tests every old URL after the move, and compares old and new pages. |
+| **Competitor changes** | `competitors watch` | New and removed pages, and changed titles, sections and text since your last visit. Public pages only. |
+| **Change impact** | `changes timeline` / `log` | A timeline of every change on your site and which ones deserve a look. 🔑 **To see what happened to clicks, sign in to your own Search Console account** and pass your export with `--gsc-csv`. |
+| **SEO experiments** | `experiments add` / `finish` | Hypothesis, pages, change and duration, then a before/after next to the rest of the site. It is an observation, not proof. 🔑 Needs your Search Console export. |
+| **JavaScript pages** | `js scan` / `compare` | Finds pages that look empty without JavaScript, and compares raw HTML with the rendered copy you save from your browser. |
 
 ## What's New in `v1.3.0-beta.1` (Beta): Structure & links
 
@@ -104,8 +128,8 @@ Everything planned is **free**. Full plan: [docs/roadmap/ROADMAP.md](docs/roadma
 |---|---|---|
 | `v1.2` ✅ | Stores & content (**done in `v1.2.0-beta.1`**) | E-commerce SEO, faceted navigation, pagination, keyword cannibalization, content freshness, image SEO |
 | `v1.3` ✅ | Structure & links (**done in `v1.3.0-beta.1`**) | Internal link suggestions, schema generator, topical authority, crawl budget, E-E-A-T evidence, content quality |
-| `v1.4` | Agency workflow | Tasks manager, project comparison, full white-label, fix suggestions, per-client knowledge base |
-| `v1.5` | Changes & migrations | Migration assistant, competitor change monitor, change impact, SEO experiment tracker |
+| `v1.4` ✅ | Agency workflow (**done in `v1.5.0-beta.1`**) | Tasks manager, project comparison, full white-label, fix suggestions, per-client knowledge base |
+| `v1.5` ✅ | Changes & migrations (**done in `v1.5.0-beta.1`**) | Migration assistant, competitor change monitor, change impact, SEO experiment tracker |
 | `v1.6` | Connected accounts 🔑 | Content decay, forecasting, your own backlinks, local SEO, AI SEO consultant, automatic Gemini tests |
 
 > 🔑 **To use these features, sign in to your own account** (Google Search Console, Bing Webmaster Tools, Google Business Profile or a free Gemini API key, depending on the feature). The accounts are free, access is read-only, and until you sign in that part of the report stays "Unavailable", never an estimate.
@@ -114,7 +138,7 @@ Everything planned is **free**. Full plan: [docs/roadmap/ROADMAP.md](docs/roadma
 
 ## What OPTIVANCE Is
 
-**OPTIVANCE** (`v1.3.0-beta.1`, beta) is a modular, security-first, standard-library-first **Agent Skill** and Python CLI for Technical SEO, Search & Content Strategy, AI Search Optimization (**GEO / AEO**), Organic Growth Intelligence, and Measurement/Monitoring. It follows the open [Agent Skills Specification](https://agentskills.io/specification) so AI agents and engineers can run reproducible, evidence-backed workflows without paid SEO subscriptions or mandatory third-party packages.
+**OPTIVANCE** (`v1.5.0-beta.1`, beta) is a modular, security-first, standard-library-first **Agent Skill** and Python CLI for Technical SEO, Search & Content Strategy, AI Search Optimization (**GEO / AEO**), Organic Growth Intelligence, and Measurement/Monitoring. It follows the open [Agent Skills Specification](https://agentskills.io/specification) so AI agents and engineers can run reproducible, evidence-backed workflows without paid SEO subscriptions or mandatory third-party packages.
 
 ### Problems It Addresses
 

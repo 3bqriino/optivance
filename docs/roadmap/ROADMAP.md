@@ -1,6 +1,6 @@
 # Optivance roadmap after v1.1 beta
 
-Last updated: 17 December 2026. Status: **plan**. Nothing below is implemented yet.
+Last updated: 2 January 2027. Batches v1.2 to v1.5 are done; v1.6 is still a plan.
 Arabic version: [ROADMAP.ar.md](ROADMAP.ar.md).
 
 ## Rules
@@ -50,7 +50,7 @@ Run it with `optivance structure audit https://your-site.com` (also part of `aud
 | 41 | E-E-A-T evidence | Author pages, About/Contact, sources, publish/update dates, editorial responsibility | `ai_discoverability.py`, `entity_consistency.py` |
 | 7 | Content quality | Duplicates, answer completeness, structure and clarity (no claims about factual accuracy) | `content_audit.py`, `answer_readiness.py` |
 
-## Batch 3: v1.4 "Agency workflow"
+## Batch 3: v1.4 "Agency workflow" ✅ Done in `v1.5.0-beta.1`
 
 | # | Feature | What it does | Builds on |
 |---|---|---|---|
@@ -60,7 +60,9 @@ Run it with `optivance structure audit https://your-site.com` (also part of `aud
 | 29 | **Fix suggestions** | Cause, proposed before/after change, ready code; never applied to a site without approval, always logged and reversible | `verify_findings.py`, `audit_gate.py` |
 | 42 | Project knowledge base | Past reports, recommendations, decisions and completed tasks per client, stored locally | `LearningRepository` |
 
-## Batch 4: v1.5 "Changes & migrations"
+## Batch 4: v1.5 "Changes & migrations" ✅ Done in `v1.5.0-beta.1`
+
+JavaScript pages (11) shipped without running a browser on remote sites: you save the rendered page from your own browser and Optivance compares it with the raw HTML. In-tool rendering stays off for security.
 
 | # | Feature | What it does | Builds on |
 |---|---|---|---|

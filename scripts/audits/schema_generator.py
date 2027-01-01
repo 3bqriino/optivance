@@ -22,6 +22,7 @@ from scripts.search.competitor_deep import _QUESTION_RE, _schema_types
 
 FILL = "FILL_IN"
 _TITLE_SEPS = (" | ", " - ", " – ", " — ")
+_HOME_WORDS = frozenset({"home", "homepage", "home page", "welcome", "الرئيسية", "الصفحة الرئيسية", "مرحبا"})
 
 
 def _clean_title(title: str) -> str:
@@ -41,7 +42,9 @@ def _site_name(crawl: CrawlResult) -> str | None:
             title = page.extracted.title
             for sep in _TITLE_SEPS:
                 if sep in title:
-                    return min(title.split(sep), key=len).strip()
+                    parts = [p.strip() for p in title.split(sep) if p.strip()]
+                    named = [p for p in parts if p.casefold() not in _HOME_WORDS]
+                    return min(named or parts, key=len)
             return title.strip()
     return None
 

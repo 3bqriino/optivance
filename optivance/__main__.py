@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from optivance import __version__
+from optivance import __version__, cli_workflow
 from scripts.ai_visibility.geo_analysis import analyze_geo_readiness, import_ai_citations
 from scripts.content.content_audit import audit_content
 from scripts.content.content_briefs import generate_content_brief
@@ -511,6 +511,9 @@ def build_parser() -> argparse.ArgumentParser:
     sl_aud.add_argument("--format", choices=("json", "markdown"), default="json")
     sl_aud.add_argument("--output", type=str, default=None)
 
+    # 24. Agency workflow (v1.4) and changes & migrations (v1.5)
+    cli_workflow.register(sub, comp_sub)
+
     # 21. Local GUI (v1.1)
     gui_p = sub.add_parser("gui", help="Open the local Optivance web interface.")
     gui_p.add_argument("--port", type=int, default=0)
@@ -642,8 +645,12 @@ def _render_store_markdown(res: dict[str, Any]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # Arabic output on Windows consoles and pipes
 
     try:
+        if cli_workflow.handles(args):
+            return cli_workflow.dispatch(args)
         if args.command == "audit":
             if args.dry_run:
                 from scripts.core.url_safety import validate_url_syntax

@@ -8,6 +8,7 @@ can be audited. The health index is an internal Optivance heuristic, not a searc
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
 SEVERITY_WEIGHT = {"Critical": 100.0, "High": 70.0, "Medium": 40.0, "Low": 20.0, "Informational": 5.0}
@@ -16,6 +17,21 @@ IMPACT_BONUS = {"High": 15.0, "Medium": 8.0, "Low": 0.0}
 EFFORT_PENALTY = {"High": 10.0, "Medium": 5.0, "Low": 0.0}
 HEALTH_PENALTY = {"Critical": 12.0, "High": 6.0, "Medium": 2.5, "Low": 0.75, "Informational": 0.0}
 BUCKETS = (("P1", 85.0, "Fix now"), ("P2", 50.0, "Fix next"), ("P3", 20.0, "Plan"), ("P4", 0.0, "Nice to have"))
+
+
+# Counts inside titles ("104 image(s) ...", "35% of ...") change every month while the issue stays the same.
+# HTTP status codes are part of the issue and are kept.
+_COUNT = re.compile(r"(?<!HTTP )\b\d+(?:\.\d+)?\b")
+
+
+def normalize_key(key: str) -> str:
+    return _COUNT.sub("#", key)
+
+
+def finding_key(f: dict[str, Any], *, with_url: bool = False) -> str:
+    """Stable identity of an issue across audits."""
+    key = normalize_key(f"{f.get('category')}|{f.get('finding_title')}")
+    return f"{key}|{f.get('affected_url')}" if with_url else key
 
 
 def _affected(f: dict[str, Any]) -> int:

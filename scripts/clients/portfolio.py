@@ -23,6 +23,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from scripts.agency.tasks import TaskStore
+from scripts.reporting.branding import Brand, safe_color
 from scripts.reporting.client_report import (
     build_report_model,
     html_to_pdf,
@@ -34,8 +36,10 @@ PORTFOLIO_VERSION = "1.0.0"
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 
 EXAMPLE_CONFIG: dict[str, Any] = {
-    "agency": {"name": "Your Agency", "logo": "assets/agency-logo.png", "accent_color": "#111111"},
-    "report": {"language": "ar", "formats": ["html", "pdf"], "show_powered_by": False},
+    "agency": {"name": "Your Agency", "logo": "assets/agency-logo.png", "accent_color": "#111111",
+               "heading_color": "#111111", "email": "hello@example.com", "phone": "", "website": "https://example.com",
+               "address": ""},
+    "report": {"language": "ar", "formats": ["html", "pdf"], "show_powered_by": False, "include_tasks": False},
     "defaults": {"max_pages": 100, "max_depth": 3, "max_seconds": 300, "ai_readiness": True},
     "clients": [
         {"id": "client-one", "name": "Client One", "url": "https://example.com/", "logo": "",
@@ -112,6 +116,7 @@ def run_portfolio(
     formats = set(rcfg.get("formats") or ["html"])
     language = rcfg.get("language") or "ar"
     say = progress or (lambda _m: None)
+    brand = Brand.from_config(agency, show_powered_by=bool(rcfg.get("show_powered_by", False)))
 
     results: list[dict[str, Any]] = []
     for c in config["clients"]:
@@ -156,17 +161,19 @@ def run_portfolio(
                                                brand_names=list(c.get("brand_names") or []))
             prev = previous_summary(cdir, period)
             model = build_report_model(audit_dict, previous_summary=prev, discoverability=disc, tracker=tracker, watch=watch)
+            model["summary"]["report_date"] = _dt.date.today().isoformat()
+            store = TaskStore(cdir / "tasks.json")
+            entry["tasks_synced"] = store.sync(audit_dict.get("findings") or [])
+            store.save()
             (pdir / "summary.json").write_text(json.dumps(model["summary"], ensure_ascii=False, indent=1), encoding="utf-8")
             page = render_client_report_html(
                 model,
                 client_name=entry["name"],
-                agency_name=agency.get("name", ""),
-                agency_logo=agency.get("logo"),
+                brand=brand,
+                tasks=store.list() if rcfg.get("include_tasks") else None,
                 client_logo=c.get("logo"),
                 language=c.get("language") or language,
                 report_date=_dt.date.today().isoformat(),
-                accent_color=agency.get("accent_color") or "#111111",
-                show_powered_by=bool(rcfg.get("show_powered_by", False)),
             )
             html_path = pdir / "report.html"
             html_path.write_text(page, encoding="utf-8")
@@ -263,7 +270,7 @@ def render_portfolio_html(overview: dict[str, Any], *, agency_logo: str | None, 
         )
     logo = logo_data_uri(agency_logo)
     logo_html = f"<img src='{e(logo)}' style='max-height:44px' alt=''>" if logo else ""
-    accent = accent_color if accent_color.startswith("#") else "#111111"
+    accent = safe_color(accent_color, "#111111")
     return f"""<!doctype html><html lang="{e(language)}" dir="{'rtl' if ar else 'ltr'}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; style-src 'unsafe-inline';">
 <title>{e(t['title'])} — {e(overview['period'])}</title>

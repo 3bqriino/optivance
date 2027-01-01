@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.0-beta.1] — Beta: Agency workflow, changes & migrations
+
+Version moves from `1.3.0-beta.1` to `1.5.0-beta.1` (PEP 440 `1.5.0b1`): roadmap batches v1.4 and v1.5 in one release.
+
+### Added
+- **Fix proposals** (`scripts/agency/fixes.py`, `fixes suggest|apply|revert`): ten fix types with cause (EN/AR), before/after and code. `apply` works on a local folder of HTML files only, for named ids with `--approved-by`; each edit has a log entry and a backup, and files that changed since are never overwritten.
+- **Tasks** (`scripts/agency/tasks.py`, `tasks`): synced from audits, never auto-closed, reopened when an issue returns; formula-safe CSV export.
+- **Knowledge base** (`scripts/agency/knowledge.py`, `kb`) and **project comparison** (`scripts/agency/compare.py`, `projects compare`, JSON or HTML).
+- **White-label** (`scripts/reporting/branding.py`): heading and accent colors with readable text, contact details, optional work plan (`include_tasks`), and no tool name unless `show_powered_by` is on.
+- **Migration assistant** (`scripts/changes/migration.py`, `migrate snapshot|map|check|rules|compare`).
+- **Competitor changes** (`scripts/changes/competitor_watch.py`, `competitors watch`).
+- **Change impact** (`scripts/changes/impact.py`, `changes timeline|log`) and **SEO experiments** (`scripts/changes/experiments.py`, `experiments`). Performance needs the owner's dated Search Console export; missing or partial windows are reported as unavailable.
+- **JavaScript pages** (`scripts/changes/js_pages.py`, `js scan|compare`). No browser is run on remote sites.
+- GUI: **Fixes** and **Tasks** tabs. Tasks are kept in `~/.optivance` (or `OPTIVANCE_HOME`).
+
+### Fixed
+- Monthly client reports and `monitor watch` treated an issue as new *and* resolved when only the count in its title changed ("104 image(s)" to "98 image(s)"). Issues now have a stable identity; older saved summaries still compare correctly.
+- The site name was guessed as "Home" from titles like "Home | Site", which affected generated schema.
+- Arabic output no longer fails on Windows consoles and pipes that are not UTF-8.
+
+
 ## [1.3.0-beta.1] — Beta: Structure & links, redesigned GUI
 
 Version moves from `1.2.0-beta.1` to `1.3.0-beta.1` (PEP 440 `1.3.0b1`). Second batch of the free roadmap.
@@ -102,6 +123,27 @@ Optivance is now labelled **beta**. Version moves from `1.0.0-rc.2` to `1.1.0-be
 - Produced final Phase 9 QA, security, license, dependency, GitHub readiness, and release-candidate reports under `reports/phase-9/`.
 
 ## [Unreleased]
+
+## [1.5.0-beta.1] — Beta: Agency workflow, changes & migrations
+
+Version moves from `1.3.0-beta.1` to `1.5.0-beta.1` (PEP 440 `1.5.0b1`): roadmap batches v1.4 and v1.5 in one release.
+
+### Added
+- **Fix proposals** (`scripts/agency/fixes.py`, `fixes suggest|apply|revert`): ten fix types with cause (EN/AR), before/after and code. `apply` works on a local folder of HTML files only, for named ids with `--approved-by`; each edit has a log entry and a backup, and files that changed since are never overwritten.
+- **Tasks** (`scripts/agency/tasks.py`, `tasks`): synced from audits, never auto-closed, reopened when an issue returns; formula-safe CSV export.
+- **Knowledge base** (`scripts/agency/knowledge.py`, `kb`) and **project comparison** (`scripts/agency/compare.py`, `projects compare`, JSON or HTML).
+- **White-label** (`scripts/reporting/branding.py`): heading and accent colors with readable text, contact details, optional work plan (`include_tasks`), and no tool name unless `show_powered_by` is on.
+- **Migration assistant** (`scripts/changes/migration.py`, `migrate snapshot|map|check|rules|compare`).
+- **Competitor changes** (`scripts/changes/competitor_watch.py`, `competitors watch`).
+- **Change impact** (`scripts/changes/impact.py`, `changes timeline|log`) and **SEO experiments** (`scripts/changes/experiments.py`, `experiments`). Performance needs the owner's dated Search Console export; missing or partial windows are reported as unavailable.
+- **JavaScript pages** (`scripts/changes/js_pages.py`, `js scan|compare`). No browser is run on remote sites.
+- GUI: **Fixes** and **Tasks** tabs. Tasks are kept in `~/.optivance` (or `OPTIVANCE_HOME`).
+
+### Fixed
+- Monthly client reports and `monitor watch` treated an issue as new *and* resolved when only the count in its title changed ("104 image(s)" to "98 image(s)"). Issues now have a stable identity; older saved summaries still compare correctly.
+- The site name was guessed as "Home" from titles like "Home | Site", which affected generated schema.
+- Arabic output no longer fails on Windows consoles and pipes that are not UTF-8.
+
 
 ## [1.3.0-beta.1] — Beta: Structure & links, redesigned GUI
 
