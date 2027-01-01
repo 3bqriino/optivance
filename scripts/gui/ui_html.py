@@ -135,6 +135,18 @@ td .mono{font-size:11.5px;color:var(--mute)}
 .schema pre{margin:0;padding:14px;max-height:220px;overflow:auto;font-family:var(--mono);font-size:11.5px;color:#cfc8b6;direction:ltr;text-align:left;white-space:pre}
 .tag{display:inline-block;font-size:11px;border-radius:99px;padding:2px 9px;background:rgba(62,155,92,.18);color:var(--green2);font-weight:700}
 .tag.warn{background:rgba(255,199,52,.15);color:var(--yellow)}
+.fx{border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden;background:var(--panel)}
+.fx .h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;flex-wrap:wrap}
+.fx .h b{font-size:14.5px}.fx .ba{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.fx .ba>div{padding:12px 16px;min-width:0}.fx .ba>div+div{border-inline-start:1px solid var(--line)}
+.fx .ba span{font-size:11.5px;font-weight:800;color:var(--crit)}.fx .ba>div+div span{color:var(--green2)}
+.fx pre{margin:6px 0 0;font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;word-break:break-word;direction:ltr;text-align:left;max-height:200px;overflow:auto;color:#cfc8b6}
+@media(max-width:700px){.fx .ba{grid-template-columns:1fr}.fx .ba>div+div{border-inline-start:0;border-top:1px solid var(--line)}}
+.tk{display:grid;grid-template-columns:46px minmax(0,1fr) 140px 130px 150px;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tk.closed .t{text-decoration:line-through;color:var(--dim)}
+.tk select,.tk input{font:inherit;font-size:12.5px;width:100%;background:var(--bg);color:var(--cream);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;color-scheme:dark}
+.tk .late{color:var(--crit);font-weight:700}
+@media(max-width:900px){.tk{grid-template-columns:46px minmax(0,1fr) minmax(0,1fr)}.tk .tt{grid-column:2/4}.tk select{grid-column:1/3}}
 .eng{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .eng span{border:1px solid var(--line2);border-radius:99px;padding:6px 12px;font-size:12.5px}
 .eng span.open{border-color:rgba(88,192,123,.5);color:var(--green2)}
@@ -220,6 +232,8 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:30px 0 40px;bor
         </div>
       </div>
     </div>
+    <div class="pane" id="pane-fixes"></div>
+    <div class="pane" id="pane-tasks"></div>
     <div class="pane" id="pane-store"></div>
     <div class="pane" id="pane-structure"></div>
     <div class="pane" id="pane-ai"></div>
@@ -237,7 +251,11 @@ const T = {
   all:"الكل",dlhtml:"تقرير HTML",dlpdf:"تقرير PDF",pick:"اختار مشكلة من القايمة عشان تشوف سببها وإزاي تصلحها.",
   why:"ليه مهمة",fix:"إزاي تصلحها",verify:"إزاي تتأكد",urls:"صفحات متأثرة",source:"المرجع",prio:"حساب الأولوية",
   none:"مفيش مشاكل هنا 🎉",nothing:"مفيش اقتراحات في الفحص ده.",search:"دوّر في المشاكل…",affected:"متأثرة",
-  tIssues:"المشاكل",tStore:"المتاجر والمحتوى",tStruct:"الهيكل والروابط",tAi:"الذكاء الاصطناعي",
+  tIssues:"المشاكل",tFixes:"الإصلاحات",tTasks:"المهام",before:"قبل",after:"بعد",
+  fixHint:"اقتراحات بس. الأداة مش بتعدّل أي حاجة في موقعك: انسخ الكود وحطه بنفسك.",
+  fkind:{title:"عنوان الصفحة",meta_description:"وصف الصفحة",canonical:"وسم canonical",lang:"لغة الصفحة",viewport:"عرض الموبايل",open_graph:"شكل المشاركة",lazy_first_image:"أول صورة",redirect_link:"رابط بيعدي على تحويل",broken_link:"رابط مكسور",schema:"بيانات منظمة"},
+  taskHint:"المشاكل اللي محتاجة شغل بقت مهام. المهام محفوظة على جهازك وبتتحدث مع كل فحص جديد.",owner:"المسؤول",due:"الميعاد",late:"متأخرة",notSeen:"مظهرتش في آخر فحص",exportCsv:"تصدير CSV",saved:"اتحفظ ✓",
+  st:{open:"مفتوحة",in_progress:"شغالين عليها",done:"خلصت",wont_fix:"مش هتتعمل"},tStore:"المتاجر والمحتوى",tStruct:"الهيكل والروابط",tAi:"الذكاء الاصطناعي",
   hGood:"موقعك في حالة كويسة",hMid:"فيه شغل محتاج يتعمل",hBad:"فيه مشاكل مهمة محتاجة تتصلح",
   store:"المتجر",storeYes:"متجر",storeNo:"مش متجر",products:"منتجات",oos:"خلصت من المخزون",params:"روابط بفلاتر",series:"سلاسل صفحات",
   images:"صور",altBad:"نص بديل ضعيف",stale:"مقالات قديمة",cannib:"صفحات متنافسة",queue:"قائمة التحديث",queueHint:"المقالات اللي محتاجة تتراجع الأول، من التواريخ اللي موقعك كاتبها بس.",
@@ -259,7 +277,11 @@ const T = {
   all:"All",dlhtml:"HTML report",dlpdf:"PDF report",pick:"Pick an issue to see why it matters and how to fix it.",
   why:"Why it matters",fix:"How to fix",verify:"How to verify",urls:"Affected pages",source:"Reference",prio:"Priority math",
   none:"No issues here 🎉",nothing:"Nothing to suggest in this audit.",search:"Search issues…",affected:"affected",
-  tIssues:"Issues",tStore:"Stores & content",tStruct:"Structure & links",tAi:"AI answer engines",
+  tIssues:"Issues",tFixes:"Fixes",tTasks:"Tasks",before:"Before",after:"After",
+  fixHint:"Proposals only. Optivance never edits your site: copy the code and add it yourself.",
+  fkind:{title:"Page title",meta_description:"Meta description",canonical:"Canonical tag",lang:"Page language",viewport:"Mobile viewport",open_graph:"Social sharing",lazy_first_image:"First image",redirect_link:"Link through a redirect",broken_link:"Broken link",schema:"Structured data"},
+  taskHint:"Issues that need work become tasks. Tasks stay on your computer and refresh with each new audit.",owner:"Owner",due:"Due",late:"overdue",notSeen:"not seen in the latest audit",exportCsv:"Export CSV",saved:"Saved ✓",
+  st:{open:"Open",in_progress:"In progress",done:"Done",wont_fix:"Won't fix"},tStore:"Stores & content",tStruct:"Structure & links",tAi:"AI answer engines",
   hGood:"Your site is in good shape",hMid:"Some work to do",hBad:"Important issues need fixing",
   store:"Store",storeYes:"Store",storeNo:"Not a store",products:"products",oos:"out of stock",params:"filter URLs",series:"page series",
   images:"images",altBad:"weak alt text",stale:"stale articles",cannib:"competing pages",queue:"Update queue",queueHint:"Articles to review first, from the dates your site declares.",
@@ -330,11 +352,11 @@ function render(){
   $("sevbar").innerHTML = SEV.map(([k,col]) => `<i style="width:${100*(c[k]||0)/tot}%;background:${col}"></i>`).join("");
   $("legend").innerHTML = SEV.map(([k,col,lk]) => `<span style="--c:${col}">${esc(L[lk])} ${c[k]||0}</span>`).join("");
   const st = data.store||{}, sr = data.structure||{};
-  const tabs = [["issues",L.tIssues,data.findings.length],["store",L.tStore,null],["structure",L.tStruct,null],["ai",L.tAi,null]];
+  const tabs = [["issues",L.tIssues,data.findings.length],["fixes",L.tFixes,(data.fixes.summary||{}).fixes||0],["tasks",L.tTasks,data.tasks.summary.open+data.tasks.summary.in_progress],["store",L.tStore,null],["structure",L.tStruct,null],["ai",L.tAi,null]];
   $("tabs").innerHTML = tabs.map(([k,l,n]) => `<button class="tab ${tab===k?"on":""}" data-t="${k}">${esc(l)}${n!=null?`<span class="n">${n}</span>`:""}</button>`).join("");
   $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
-  ["issues","store","structure","ai"].forEach(k => $("pane-"+k).classList.toggle("on", tab===k));
-  renderIssues(); renderStore(st); renderStructure(sr); renderAi();
+  ["issues","fixes","tasks","store","structure","ai"].forEach(k => $("pane-"+k).classList.toggle("on", tab===k));
+  renderIssues(); renderFixes(); renderTasks(); renderStore(st); renderStructure(sr); renderAi();
   const qs = "?t=" + encodeURIComponent(TOKEN) + "&lang=" + lang;
   $("dl-html").href = `/api/jobs/${job}/report.html${qs}`; $("dl-json").href = `/api/jobs/${job}/audit.json${qs}`;
   $("dl-pdf").href = "#"; $("dl-pdf").onclick = async e => { e.preventDefault();
@@ -367,6 +389,39 @@ function renderIssues(){
    ${urls.length?`<h3>${L.urls} (${esc(f.affected_url_count||urls.length)})</h3><ul>${urls.map(u=>`<li><code>${esc(u)}</code></li>`).join("")}</ul>`:""}
    <h3>${L.prio}</h3><p class="mono">score ${esc(f.priority_score)} = ${esc(pc.severity_x_confidence)} + ${esc(pc.impact_bonus)} + ${esc(pc.reach_bonus)} ${esc(pc.effort_penalty)}</p>
    ${f.source_reference_url?`<h3>${L.source}</h3><p><a class="mono" href="${esc(f.source_reference_url)}" target="_blank" rel="noopener noreferrer">${esc(f.source_reference_url)}</a></p>`:""}`;
+}
+async function copyText(txt, pre){
+  const L = T[lang];
+  try { await navigator.clipboard.writeText(txt); return toast(L.copied); } catch(e){}
+  const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(e){}
+  ta.remove();
+  if (ok) return toast(L.copied);
+  const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast(L.selectHint);
+}
+function renderFixes(){
+  const L = T[lang], fx = data.fixes.fixes;
+  $("pane-fixes").innerHTML = `<p class="hint" style="color:var(--mute)">${esc(L.fixHint)}</p>` + (fx.length ? fx.map((f,i) => `<div class="fx"><div class="h">
+    <div><b>${esc(L.fkind[f.type]||f.type)}</b> <span class="mono">${esc(short(f.url))}</span> <span class="tag ${f.needs_input?"warn":""}">${f.needs_input?L.needs:L.ready}</span>
+    <div style="color:var(--mute);font-size:13px;margin-top:4px">${esc(lang==="ar"?f.cause_ar:f.cause)}</div></div>
+    <button class="btn ghost sm" data-fx="${i}">${L.copy}</button></div>
+    <div class="ba"><div><span>${L.before}</span><pre>${esc(f.before||"—")}</pre></div><div><span>${L.after}</span><pre>${esc(f.after)}</pre></div></div></div>`).join("")
+    : `<div class="card empty">${L.nothing}</div>`);
+  $("pane-fixes").querySelectorAll("[data-fx]").forEach(b => b.onclick = () => copyText(fx[+b.dataset.fx].after, b.closest(".fx").querySelectorAll("pre")[1]));
+}
+function renderTasks(){
+  const L = T[lang], tk = data.tasks;
+  $("pane-tasks").innerHTML = `<div class="toolbar"><p class="hint" style="color:var(--mute);margin:0">${esc(L.taskHint)}</p>
+    <a class="btn ghost sm" href="/api/jobs/${job}/tasks.csv?t=${encodeURIComponent(TOKEN)}">${L.exportCsv}</a></div>` +
+    (tk.tasks.length ? `<div class="list" style="max-height:none">` + tk.tasks.map(t => `<div class="tk ${t.status==="done"||t.status==="wont_fix"?"closed":""}" data-id="${esc(t.id)}">
+      <span class="pr ${esc(t.priority)}">${esc(t.priority)}</span>
+      <div class="tt"><div class="t" dir="auto">${esc(t.title)}</div><div class="mono" style="color:var(--dim)">${esc(t.id)}${t.overdue?` · <span class="late">${L.late}</span>`:""}${t.in_latest_audit===false?` · ${L.notSeen}`:""}</div></div>
+      <select data-f="status" aria-label="status">${Object.entries(L.st).map(([k,v]) => `<option value="${k}" ${t.status===k?"selected":""}>${esc(v)}</option>`).join("")}</select>
+      <input data-f="owner" value="${esc(t.owner||"")}" placeholder="${L.owner}" aria-label="${L.owner}">
+      <input data-f="due" type="date" value="${esc(t.due||"")}" aria-label="${L.due}"></div>`).join("") + `</div>` : `<div class="card empty">${L.none}</div>`);
+  $("pane-tasks").querySelectorAll("[data-f]").forEach(el => el.onchange = async () => {
+    try { data.tasks = await api("/api/tasks", {method:"POST", body:JSON.stringify({job_id:job, id:el.closest(".tk").dataset.id, [el.dataset.f]:el.value})});
+      toast(L.saved); render(); } catch(e){ toast(e.message); render(); } });
 }
 function renderStore(st){
   const L = T[lang], e = st.ecommerce, fc = st.faceted_navigation, pg = st.pagination, im = st.images, fr = st.freshness, cn = st.cannibalization;
@@ -413,13 +468,7 @@ function renderStructure(sr){
   $("pane-structure").innerHTML = h;
   $("pane-structure").querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
     const s = ss[+b.dataset.copy]; const txt = `<script type="application/ld+json">\n${s.jsonld_text}\n<\/script>`;
-    try { await navigator.clipboard.writeText(txt); return toast(L.copied); } catch(e){}
-    const ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(e){}
-    ta.remove();
-    if (ok) return toast(L.copied);
-    const pre = b.closest(".schema").querySelector("pre"); const r = document.createRange(); r.selectNodeContents(pre);
-    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(L.selectHint); });
+    copyText(txt, b.closest(".schema").querySelector("pre")); });
 }
 function renderAi(){
   const L = T[lang];

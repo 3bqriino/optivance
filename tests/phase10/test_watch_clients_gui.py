@@ -9,6 +9,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
@@ -127,6 +128,11 @@ class TestGUI(unittest.TestCase):
     def test_token_host_and_full_audit_flow(self) -> None:
         from scripts.gui import server as gui
 
+        home = tempfile.TemporaryDirectory()
+        self.addCleanup(home.cleanup)
+        env = mock.patch.dict("os.environ", {"OPTIVANCE_HOME": home.name})  # keep the user's real task store untouched
+        env.start()
+        self.addCleanup(env.stop)
         httpd, token = gui.create_server(0)
         port = httpd.server_address[1]
         t = threading.Thread(target=httpd.serve_forever, daemon=True)

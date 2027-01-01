@@ -19,6 +19,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from scripts.core.serialization import dumps_deterministic
+from scripts.reporting.prioritize import normalize_key
 
 WATCH_VERSION = "1.0.0"
 def _is_truncated(reason: Any) -> bool:
@@ -55,6 +56,7 @@ def build_watch_snapshot(audit: Any, *, important_urls: list[str] | None = None,
             "title": (ext.title or "").strip() if ext else None,
             "meta_description": (ext.meta_descriptions[0].strip() if ext and ext.meta_descriptions else None),
             "h1": next((h.text for h in ext.headings if h.level == 1 and h.text.strip()), None) if ext else None,
+            "h2": [h.text.strip()[:200] for h in ext.headings if h.level == 2 and h.text.strip()][:40] if ext else [],
             "canonical": (ext.canonical_urls[0] if ext and ext.canonical_urls else None),
             "word_count": ext.visible_text_word_count if ext else None,
             "content_hash": p.content_hash,
@@ -163,8 +165,8 @@ def compare_watch_snapshots(prev: dict[str, Any], cur: dict[str, Any]) -> dict[s
     if new_pages:
         alerts.append(_alert("INFO", "new_pages", None, f"{len(new_pages)} new page(s) found.", None, new_pages[:50]))
 
-    prev_keys = {f["key"] for f in prev.get("findings", [])}
-    new_serious = [f for f in cur.get("findings", []) if f["key"] not in prev_keys and f.get("severity") in {"Critical", "High"}]
+    prev_keys = {normalize_key(f["key"]) for f in prev.get("findings", [])}
+    new_serious = [f for f in cur.get("findings", []) if normalize_key(f["key"]) not in prev_keys and f.get("severity") in {"Critical", "High"}]
     for f in new_serious[:20]:
         alerts.append(_alert("CRITICAL" if f["severity"] == "Critical" else "WARNING", "new_serious_finding",
                              f.get("url"), f"New {f['severity']} issue: {f.get('title')}"))

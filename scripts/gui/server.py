@@ -12,6 +12,7 @@ from __future__ import annotations
 import http.server
 import json
 import os
+import re
 import secrets
 import tempfile
 import threading
@@ -28,9 +29,20 @@ from scripts.gui.ui_html import render_ui
 
 _JOBS: dict[str, dict[str, Any]] = {}
 _LOCK = threading.Lock()
+_TASK_LOCK = threading.Lock()
+
+
+def site_dir(url: str) -> Path:
+    """Local folder that keeps a site's tasks between audits (``OPTIVANCE_HOME`` or ``~/.optivance``)."""
+    from scripts.monitoring.site_watch import site_key
+
+    home = Path(os.environ.get("OPTIVANCE_HOME") or Path.home() / ".optivance")
+    return home / "sites" / re.sub(r"[^\w.-]", "_", site_key(url))[:120].strip(".")
 
 
 def _run_job(job: dict[str, Any], url: str, max_pages: int, ai: bool, allow_local: bool) -> None:
+    from scripts.agency.fixes import suggest_fixes
+    from scripts.agency.tasks import TaskStore
     from scripts.ai_visibility.ai_discoverability import analyze_ai_discoverability
     from scripts.core.budgets import BudgetConfig, ExecutionBudget
     from scripts.core.http_client import DEFAULT_USER_AGENT, SafeHTTPClient
@@ -54,10 +66,23 @@ def _run_job(job: dict[str, Any], url: str, max_pages: int, ai: bool, allow_loca
         audit_dict = audit.to_dict()
         disc = analyze_ai_discoverability(audit.crawl) if ai and audit.crawl is not None else None
         model = build_report_model(audit_dict, discoverability=disc)
+        job["fixes"] = suggest_fixes(audit.crawl)
+        with _TASK_LOCK:
+            store = TaskStore(site_dir(url) / "tasks.json")
+            store.sync(audit_dict.get("findings") or [])
+            store.save()
         job.update({"audit": audit_dict, "model": model, "status": "done", "stage": "done", "finished_at": time.time()})
     except Exception as exc:  # noqa: BLE001 - surfaced to the UI
         job.update({"status": "failed", "stage": "failed", "error": f"{type(exc).__name__}: {exc}",
                     "trace": traceback.format_exc(limit=3)})
+
+
+def _tasks_view(url: str) -> dict[str, Any]:
+    from scripts.agency.tasks import TaskStore
+
+    with _TASK_LOCK:
+        store = TaskStore(site_dir(url) / "tasks.json")
+    return {"summary": store.summary(), "tasks": store.list(), "stored_in": str(store.path)}
 
 
 def _job_view(job: dict[str, Any]) -> dict[str, Any]:
@@ -78,6 +103,9 @@ def _job_view(job: dict[str, Any]) -> dict[str, Any]:
             st["schema"] = {"summary": st["schema"].get("summary", {}),
                             "suggestions": st["schema"].get("suggestions", [])[:30]}
         view["structure"] = st
+        fx = job.get("fixes") or {"summary": {}, "fixes": []}
+        view["fixes"] = {"summary": fx["summary"], "fixes": [{k: v for k, v in f.items() if k != "operation"} for f in fx["fixes"][:80]]}
+        view["tasks"] = _tasks_view(job["url"])
         d = m.get("discoverability")
         if d:
             view["ai"] = {k: d.get(k) for k in ("readiness_score", "engines", "site_checks", "priorities",
@@ -153,6 +181,13 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             body = json.dumps(job["audit"], ensure_ascii=False, indent=1).encode("utf-8")
             return self._send(200, body, "application/json; charset=utf-8",
                               {"Content-Disposition": f'attachment; filename="optivance-{host}.json"'})
+        if what == "tasks.csv":
+            from scripts.agency.tasks import TaskStore
+
+            with _TASK_LOCK:
+                body = TaskStore(site_dir(job["url"]) / "tasks.json").to_csv().encode("utf-8")
+            return self._send(200, body, "text/csv; charset=utf-8",
+                              {"Content-Disposition": f'attachment; filename="tasks-{host}.csv"'})
         page = render_client_report_html(job["model"], client_name=urlsplit(job["url"]).hostname or job["url"],
                                          language="ar" if lang == "ar" else "en",
                                          report_date=time.strftime("%Y-%m-%d"), show_powered_by=True)
@@ -171,19 +206,39 @@ class _Handler(http.server.BaseHTTPRequestHandler):
                               {"Content-Disposition": f'attachment; filename="optivance-{host}.pdf"'})
         return self._json(404, {"error": "unknown download"})
 
+    def _update_task(self, body: dict[str, Any]) -> None:
+        from scripts.agency.tasks import TaskStore
+
+        job = _JOBS.get(str(body.get("job_id")))
+        if job is None:
+            return self._json(404, {"error": "unknown job"})
+        changes = {k: str(body[k])[:2000] for k in ("status", "owner", "due", "priority", "note") if body.get(k) is not None}
+        try:
+            with _TASK_LOCK:
+                store = TaskStore(site_dir(job["url"]) / "tasks.json")
+                store.update(str(body.get("id")), **changes)
+                store.save()
+        except ValueError as exc:
+            return self._json(400, {"error": str(exc)})
+        return self._json(200, _tasks_view(job["url"]))
+
     def do_POST(self) -> None:  # noqa: N802
         if not self._host_ok():
             return self._send(421, b"Misdirected request", "text/plain")
         parts = urlsplit(self.path)
         if not self._authorized({}):
             return self._json(403, {"error": "invalid token"})
-        if parts.path != "/api/audit":
+        if parts.path not in {"/api/audit", "/api/tasks"}:
             return self._json(404, {"error": "unknown endpoint"})
         try:
             length = min(int(self.headers.get("Content-Length") or 0), 10_000)
             body = json.loads(self.rfile.read(length) or b"{}")
         except (ValueError, json.JSONDecodeError):
             return self._json(400, {"error": "invalid json"})
+        if not isinstance(body, dict):
+            return self._json(400, {"error": "invalid json"})
+        if parts.path == "/api/tasks":
+            return self._update_task(body)
         url = str(body.get("url") or "").strip()
         if not url.startswith(("http://", "https://")):
             url = "https://" + url

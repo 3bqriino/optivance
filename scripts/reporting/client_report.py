@@ -17,7 +17,8 @@ from pathlib import Path
 from typing import Any
 
 from scripts.core.redaction import redact_data
-from scripts.reporting.prioritize import health_index, prioritize_findings
+from scripts.reporting.branding import Brand, readable_on, strip_tool_name
+from scripts.reporting.prioritize import finding_key, health_index, normalize_key, prioritize_findings
 
 MAX_LOGO_BYTES = 600_000
 _LOGO_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml",
@@ -35,7 +36,8 @@ LABELS = {
         "ai": "AI answer engines (ChatGPT, Gemini…)", "ai_ready": "Readiness (can they read and quote the site?)",
         "ai_observed": "Observed citations (recorded tests)", "not_tracked": "Not tracked yet",
         "limits": "Notes & limitations", "priority": "Priority", "issue": "Issue", "urls": "URLs",
-        "monitor": "Monitoring alerts", "none": "None", "powered": "Generated with Optivance",
+        "monitor": "Monitoring alerts", "none": "None", "tasks": "Work plan", "status": "Status", "owner": "Owner",
+        "due": "Due", "st_open": "Open", "st_in_progress": "In progress", "st_done": "Done", "st_wont_fix": "Won't fix",
         "lim1": "Findings come from a bounded crawl of public pages; they are observations, not ranking or traffic data.",
         "lim2": "The health index and priorities are internal heuristics to order the work.",
     },
@@ -51,7 +53,8 @@ LABELS = {
         "ai_ready": "الجاهزية (هل يقدروا يقروا الموقع ويستشهدوا بيه؟)",
         "ai_observed": "الظهور الفعلي (اختبارات مسجلة)", "not_tracked": "لسه ما اتتبعش",
         "limits": "ملاحظات وحدود", "priority": "الأولوية", "issue": "المشكلة", "urls": "روابط",
-        "monitor": "تنبيهات المتابعة", "none": "لا يوجد", "powered": "تم الإنشاء بواسطة Optivance",
+        "monitor": "تنبيهات المتابعة", "none": "لا يوجد", "tasks": "خطة العمل", "status": "الحالة", "owner": "المسؤول",
+        "due": "الميعاد", "st_open": "مفتوحة", "st_in_progress": "شغالين عليها", "st_done": "خلصت", "st_wont_fix": "مش هتتعمل",
         "lim1": "النتائج من فحص محدود للصفحات العامة؛ هي ملاحظات وليست بيانات ترتيب أو زيارات.",
         "lim2": "مؤشر الصحة والأولويات مؤشرات داخلية لترتيب الشغل.",
     },
@@ -105,17 +108,21 @@ def build_report_model(
         "severity_counts": hi["severity_counts"],
         "pages_crawled": meta.get("pages_processed") or len(inv),
         "indexable_pages": sum(1 for r in inv if r.get("indexability") == "indexable" and r.get("http_status") == 200),
-        "finding_keys": sorted({f"{f.get('category')}|{f.get('finding_title')}" for f in findings}),
+        "finding_keys": sorted({finding_key(f) for f in findings}),
+        "finding_titles": {finding_key(f): f.get("finding_title") for f in findings},
         "ai_readiness_score": (discoverability or {}).get("readiness_score"),
         "ai_citation_rate": ((tracker or {}).get("overall") or {}).get("citation_rate"),
     }
     changes = None
     if previous_summary:
-        prev_keys = set(previous_summary.get("finding_keys") or [])
+        # Older summaries stored raw titles; normalizing both sides keeps them comparable.
+        prev_raw = previous_summary.get("finding_keys") or []
+        prev_titles = previous_summary.get("finding_titles") or {normalize_key(k): k.split("|", 1)[-1] for k in prev_raw}
+        prev_keys = {normalize_key(k) for k in prev_raw}
         cur_keys = set(summary["finding_keys"])
         changes = {
-            "new": sorted(cur_keys - prev_keys),
-            "resolved": sorted(prev_keys - cur_keys),
+            "new": sorted(str(summary["finding_titles"][k]) for k in cur_keys - prev_keys),
+            "resolved": sorted(str(prev_titles.get(k) or k.split("|", 1)[-1]) for k in prev_keys - cur_keys),
             "previous": previous_summary,
         }
     return {"summary": summary, "findings": findings, "changes": changes,
@@ -134,13 +141,20 @@ def render_client_report_html(
     accent_color: str = "#111111",
     show_powered_by: bool = True,
     max_priorities: int = 10,
+    brand: Brand | None = None,
+    tasks: list[dict[str, Any]] | None = None,
 ) -> str:
     L = LABELS["ar" if language == "ar" else "en"]
     s = model["summary"]
     prev = (model.get("changes") or {}).get("previous") or {}
     findings = redact_data(model["findings"])
-    accent = accent_color if (accent_color.startswith("#") and len(accent_color) in (4, 7)) else "#111111"
-    a_logo = logo_data_uri(agency_logo)
+    brand = brand or Brand.from_config({"name": agency_name, "logo": agency_logo, "accent_color": accent_color},
+                                       show_powered_by=show_powered_by)
+    accent, agency_name = brand.accent, brand.name
+    if not brand.show_powered_by:
+        findings = [{**f, **{k: strip_tool_name(str(f.get(k) or "")) for k in
+                             ("finding_title", "description", "recommendation", "verification_method")}} for f in findings]
+    a_logo = logo_data_uri(brand.logo)
     c_logo = logo_data_uri(client_logo)
     sc = s["severity_counts"]
     psc = prev.get("severity_counts") or {}
@@ -188,7 +202,7 @@ def render_client_report_html(
     ch = model.get("changes")
     if ch:
         def lst(keys: list[str]) -> str:
-            return "".join(f"<li>{_esc(k.split('|', 1)[-1])}</li>" for k in keys[:30]) or f"<li>{_esc(L['none'])}</li>"
+            return "".join(f"<li>{_esc(k)}</li>" for k in keys[:30]) or f"<li>{_esc(L['none'])}</li>"
         changes_html = (f"<div class='cols'><div><h3>{_esc(L['new_issues'])} ({len(ch['new'])})</h3><ul>{lst(ch['new'])}</ul></div>"
                         f"<div><h3>{_esc(L['resolved'])} ({len(ch['resolved'])})</h3><ul>{lst(ch['resolved'])}</ul></div></div>")
     else:
@@ -217,7 +231,14 @@ def render_client_report_html(
 
     head_logo = f'<img class="logo" src="{_esc(a_logo)}" alt="">' if a_logo else ""
     cli_logo = f'<img class="clogo" src="{_esc(c_logo)}" alt="">' if c_logo else ""
-    powered = f'<footer>{_esc(L["powered"])}</footer>' if show_powered_by else ""
+    powered = brand.footer_html(language)
+    tasks_html = ""
+    if tasks:
+        t_rows = "".join(f"<tr><td><span class='pill'>{_esc(t['priority'])}</span></td><td dir='auto'>{_esc(t['title'])}</td>"
+                         f"<td>{_esc(L['st_' + t['status']])}</td><td>{_esc(t.get('owner') or '—')}</td>"
+                         f"<td>{_esc(t.get('due') or '—')}</td></tr>" for t in tasks[:40])
+        tasks_html = (f"<h2>{_esc(L['tasks'])}</h2><table><thead><tr><th>{_esc(L['priority'])}</th><th>{_esc(L['issue'])}</th>"
+                      f"<th>{_esc(L['status'])}</th><th>{_esc(L['owner'])}</th><th>{_esc(L['due'])}</th></tr></thead><tbody>{t_rows}</tbody></table>")
     font = ("'Segoe UI', Tahoma, 'Noto Sans Arabic', Arial, sans-serif" if language == "ar"
             else "system-ui, -apple-system, 'Segoe UI', Arial, sans-serif")
     return f"""<!doctype html>
@@ -245,14 +266,14 @@ h3{{font-size:16px;margin:6px 0}}
 .issue{{border:1px solid #e3e3e3;border-inline-start:5px solid #999;border-radius:8px;padding:12px 16px;margin:12px 0;break-inside:avoid}}
 .issue.sev-critical{{border-inline-start-color:#b00020}} .issue.sev-high{{border-inline-start-color:#c25400}}
 .issue.sev-medium{{border-inline-start-color:#b38f00}}
-.pill{{display:inline-block;background:var(--accent);color:#fff;border-radius:20px;padding:0 10px;font-size:12px;font-weight:700}}
+.pill{{display:inline-block;background:var(--accent);color:{readable_on(accent)};border-radius:20px;padding:0 10px;font-size:12px;font-weight:700}}
 .sev{{font-size:12px;color:#555;margin-inline-start:6px}}
 code{{direction:ltr;unicode-bidi:isolate}}
 .urls code,td code{{font-size:12px;word-break:break-all}}
 table{{border-collapse:collapse;width:100%;font-size:13px}} th,td{{border-bottom:1px solid #eee;padding:7px;text-align:start;vertical-align:top}}
 th{{background:#f6f6f6}}
 .cols{{display:grid;grid-template-columns:1fr 1fr;gap:20px}}
-footer{{margin-top:40px;color:#888;font-size:12px;border-top:1px solid #eee;padding-top:10px}}
+{brand.css()}
 @page{{size:A4;margin:14mm}}
 @media print{{.wrap{{padding:0}} h2{{break-after:avoid}} .card{{break-inside:avoid}}}}
 </style>
@@ -267,6 +288,7 @@ footer{{margin-top:40px;color:#888;font-size:12px;border-top:1px solid #eee;padd
 {''.join(prio_html) or '<p>' + _esc(L['none']) + '</p>'}
 <h2>{_esc(L['changes'])}</h2>
 {changes_html}
+{tasks_html}
 {watch_html}
 {ai_html}
 <h2>{_esc(L['all_issues'])}</h2>
