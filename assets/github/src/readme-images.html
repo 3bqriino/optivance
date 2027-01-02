@@ -1,0 +1,76 @@
+<!doctype html>
+<!-- Source of the README pictures. Render with: node assets/github/src/render.mjs -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121212;--panel:#1b1b1a;--p2:#252523;--line:rgba(245,238,221,.13);--cream:#f5eedd;--mute:#b3ad9f;--green:#409a5d;--hi:#62c482;--yellow:#ffc734;--red:#ff5a4e;--or:#ff9b3d;--h:"Archivo Black";--t:"Space Grotesk";--m:"JetBrains Mono"}
+[dir=rtl]{--h:"IBM Plex Sans Arabic";--t:"IBM Plex Sans Arabic"}
+*{box-sizing:border-box;margin:0}html,body{background:transparent}svg{direction:ltr}
+body{width:1200px;color:var(--cream);font:500 32px/1.35 var(--t),sans-serif}
+.fig{width:1200px;background:var(--bg);border:2px solid var(--line);border-radius:36px;padding:36px;overflow:hidden;margin-bottom:40px;position:relative}
+h3{font:700 42px/1.2 var(--h),sans-serif}[dir=ltr] h3{font-weight:400;font-size:38px}
+p{color:var(--mute);margin-top:8px}
+code,.m{font-family:var(--m);direction:ltr;unicode-bidi:isolate}
+/* hero */
+#hero{padding:0;height:940px;background:radial-gradient(900px 500px at 15% 0,rgba(64,154,93,.45),transparent 70%),radial-gradient(900px 500px at 95% 10%,rgba(255,199,52,.28),transparent 70%),#121212}
+.win{position:absolute;inset:54px 44px -40px;border-radius:24px;border:2px solid rgba(245,238,221,.2);background:#0d0d0c;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.tb{height:58px;display:flex;align-items:center;gap:12px;padding:0 24px;background:#1b1b1a;border-bottom:1px solid var(--line);direction:ltr}
+.tb i{width:16px;height:16px;border-radius:50%}.win img{width:100%;display:block}
+/* steps */
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:28px;padding:30px}
+.n{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--yellow);color:#121212;font:700 32px var(--t);margin-bottom:0}
+.vis{height:220px;display:grid;place-items:center;margin-bottom:22px;position:relative}
+.sh{display:flex;gap:14px;align-items:center}.sh .n{flex:none;width:52px;height:52px;font-size:29px}.sh h3{white-space:nowrap}[dir=ltr] .sh h3{font-size:30px}[dir=rtl] .sh h3{font-size:37px}
+/* features */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}.wide{grid-column:1/-1}
+.grid .vis{background:var(--bg);border-radius:20px;height:250px;margin-bottom:26px;overflow:hidden}
+.rows{width:82%;display:grid;gap:16px}.row{display:flex;gap:18px;align-items:center}
+.b{min-width:72px;text-align:center;border-radius:12px;font:600 28px/46px var(--m);color:#121212}.bar{height:20px;border-radius:9px;background:#45443f}
+.chip{border:2px solid var(--line);border-radius:99px;padding:8px 24px;font-size:30px;background:var(--p2);white-space:nowrap}
+.ok{color:var(--hi)}.no{color:var(--red)}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;text-align:center}
+.trust svg{width:120px;height:120px;margin-bottom:14px}
+.road{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;position:relative}
+.road:before{content:"";position:absolute;inset-inline:8%;top:44px;height:8px;background:linear-gradient(to var(--end),var(--green) 80%,#45443f 80%);border-radius:9px}
+[dir=ltr]{--end:right}[dir=rtl]{--end:left}
+.dot{width:96px;height:96px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 18px;position:relative;border:8px solid var(--bg)}
+.dot.next{background:var(--yellow)}.road b{font:600 30px var(--m);display:block}.road span{font-size:28px;color:var(--mute);line-height:1.25;display:block;margin-top:6px}
+</style></head><body><script>
+const ar=new URLSearchParams(location.search).get("lang")==="ar";
+document.documentElement.dir=ar?"rtl":"ltr";document.documentElement.lang=ar?"ar":"en";
+const t=(e,a)=>ar?a:e;
+const S=(c,w=260,h=220)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke-linecap="round" stroke-linejoin="round">${c}</svg>`;
+const tick=(x,y,s=1,c="#62c482")=>`<path d="M${x} ${y}l${10*s} ${10*s} ${20*s}-${22*s}" stroke="${c}" stroke-width="${7*s}"/>`;
+const row=(p,c,w)=>`<div class="row"><span class="b" style="background:${c}">${p}</span><span class="bar" style="width:${w}%"></span></div>`;
+const card=(v,h,p,x="")=>`<div class="card ${x}"><div class="vis">${v}</div><h3>${h}</h3><p>${p}</p></div>`;
+const step=(n,v,h)=>`<div class="card"><div class="vis">${v}</div><div class="sh"><span class="n">${n}</span><h3>${h}</h3></div></div>`;
+const P="#ff5a4e",O="#ff9b3d",Y="#ffc734",C="#f5eedd",G="#62c482",L="#45443f";
+const node=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+document.body.innerHTML=`
+<div class="fig" id="hero"><div class="win"><div class="tb"><i style="background:${P}"></i><i style="background:${Y}"></i><i style="background:#409a5d"></i></div><img src="gui-${ar?"ar":"en"}.png"></div></div>
+
+<div class="fig" id="steps"><div class="steps">
+${step(1,S(`<rect x="3" y="70" width="294" height="80" rx="40" fill="#252523" stroke="${C}" stroke-opacity=".25" stroke-width="3"/><circle cx="46" cy="110" r="15" stroke="${Y}" stroke-width="6"/><path d="M57 121l10 10" stroke="${Y}" stroke-width="6"/><text x="84" y="120" fill="${C}" font-family="JetBrains Mono" font-size="23">your-site.com</text>`,300),t("Paste a link","حط الرابط"))}
+${step(2,`<div class="rows" style="width:94%">${row("P1",P,64)}${row("P2",O,48)}${row("P3",Y,56)}</div>`,t("See issues","شوف المشاكل"))}
+${step(3,S(`<path d="M50 12h110l50 50v146H50z" fill="#252523" stroke="${C}" stroke-opacity=".3" stroke-width="4"/><path d="M160 12v50h50" stroke="${C}" stroke-opacity=".3" stroke-width="4"/><path d="M80 100h90M80 130h60" stroke="${L}" stroke-width="12"/><circle cx="196" cy="172" r="42" fill="#409a5d"/>${tick(179,174,1.15,"#fff")}`),t("Fix & report","صلّح وابعت"))}
+</div></div>
+
+<div class="fig" id="features"><div class="grid">
+${card(S(`<circle cx="130" cy="110" r="82" stroke="${L}" stroke-width="22"/><circle cx="130" cy="110" r="82" stroke="${Y}" stroke-width="22" stroke-dasharray="340 515" transform="rotate(-90 130 110)"/><path d="M130 74v42" stroke="${C}" stroke-width="14"/><circle cx="130" cy="146" r="8" fill="${C}"/>`),t("Full site audit","فحص كامل للموقع"),t("Issues sorted by priority","المشاكل مترتبة بالأولوية"))}
+${card(S(`<path d="M30 78h160l-12 130H42z" fill="#252523" stroke="${C}" stroke-opacity=".35" stroke-width="4"/><path d="M72 104V62a38 38 0 0 1 76 0v42" stroke="${Y}" stroke-width="9"/><g transform="translate(222 0)"><path d="M62 78h120M62 138h80M62 198h104" stroke="${L}" stroke-width="16"/>${tick(8,78)}${tick(8,138)}<path d="M10 186l24 24m0-24l-24 24" stroke="${P}" stroke-width="7"/></g>`,410),t("Stores & content","المتاجر والمحتوى"),t("Products, images, old pages","منتجات وصور ومقالات قديمة"))}
+${card(S(`<path d="M60 110L180 50M60 110l120 62M180 50l140-14M180 172l140 12" stroke="${L}" stroke-width="7"/><path d="M320 50v120" stroke="${Y}" stroke-width="8" stroke-dasharray="10 17"/>${node(60,110,34,G)}${node(180,50,24,C)}${node(180,172,24,C)}${node(320,36,24,Y)}${node(320,184,24,Y)}`,380),t("Structure & links","الهيكل والروابط"),t("Finds the links you missed","بيلاقي الروابط الناقصة"))}
+${card(S(`<path d="M40 20h300a24 24 0 0 1 24 24v104a24 24 0 0 1-24 24H130l-44 38v-38H40a24 24 0 0 1-24-24V44a24 24 0 0 1 24-24z" fill="#252523" stroke="${C}" stroke-opacity=".3" stroke-width="4"/><path d="M50 62h240M50 94h180" stroke="${L}" stroke-width="13"/><rect x="48" y="116" width="220" height="40" rx="20" fill="#409a5d"/><text x="158" y="145" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-weight="600" font-size="24">your-site.com</text>`,380),t("AI answers","إجابات الذكاء الاصطناعي"),t("Can ChatGPT read you?","ChatGPT وGemini شايفينك؟"))}
+${card(S([0,1,2].map(i=>`<rect x="${6+i*128}" y="16" width="112" height="190" rx="16" fill="#252523"/><path d="M${26+i*128} 42h50" stroke="${[O,Y,G][i]}" stroke-width="12"/>`+[0,1,2].slice(0,[3,2,2][i]).map(j=>`<rect x="${20+i*128}" y="${64+j*46}" width="84" height="34" rx="8" fill="${L}"/>`).join("")).join("")+tick(292,78,.7)+tick(292,124,.7),384),t("Clients & tasks","العملاء والمهام"),t("Reports with your own logo","تقارير بشعارك إنت"))}
+${card(`<div class="m" style="display:grid;gap:16px;font-size:29px"><div><span style="color:#8a8578">/old-page</span> <b style="color:${Y}">→</b> /new-page</div><div><span style="color:#8a8578">/old-shop</span> <b style="color:${Y}">→</b> /shop</div><div><span style="color:#8a8578">/old-blog</span> <b class="no">→ ?</b></div></div>`,t("Moves & changes","النقل والتغييرات"),t("Move sites, keep your links","انقل من غير ما تخسر روابط"))}
+<div class="card wide"><div class="vis" style="height:190px"><div dir="rtl" style="display:flex;align-items:center;gap:26px;font-family:'IBM Plex Sans Arabic'"><span class="chip">شركة تصميم موقع</span><b style="color:${Y};font-size:60px">=</b><span class="chip">حد يعمل موقع إلكتروني</span></div></div><h3>${t("Understands Arabic search","بيفهم البحث بالعربي")}</h3><p>${t("Dialects, spelling variants and mixed Arabic–English","اللهجات، واختلاف الكتابة، والعربي المخلوط بالإنجليزي")}</p></div>
+</div></div>
+
+<div class="fig" id="trust"><div class="trust">
+<div><svg viewBox="0 0 120 120" fill="none" stroke="${Y}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="20" width="92" height="64" rx="10"/><path d="M6 102h108"/></svg><h3>${t("On your PC","على جهازك")}</h3><p>${t("Free, nothing to buy","مجاني بالكامل")}</p></div>
+<div><svg viewBox="0 0 120 120" fill="none" stroke="${G}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M60 10l44 16v30c0 28-18 46-44 56-26-10-44-28-44-56V26z"/><path d="M42 60l13 13 25-27"/></svg><h3>${t("Read-only","قراءة بس")}</h3><p>${t("Your site stays as is","موقعك زي ما هو")}</p></div>
+<div><svg viewBox="0 0 120 120" fill="none" stroke="${C}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 100V66M50 100V40M78 100V54"/><path d="M14 20l92 84" stroke="${P}"/></svg><h3>${t("No fake data","من غير تأليف")}</h3><p>${t("Missing? It says so","الناقص بيتقال عليه ناقص")}</p></div>
+</div></div>
+
+<div class="fig" id="roadmap"><div class="road">${[["v1.1",t("AI & Arabic","ذكاء وعربي")],["v1.2",t("Stores","متاجر")],["v1.3",t("Links","روابط")],["v1.4",t("Agencies","وكالات")],["v1.5",t("Moves","نقل")],["v1.6",t("Accounts","حساباتك")]].map(([v,l],i)=>`<div><div class="dot ${i==5?"next":""}">${i<5?`<svg width="44" height="40" viewBox="0 0 44 40" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21l11 11 21-25"/></svg>`:`<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#121212" stroke-width="6" stroke-linecap="round"><path d="M20 8v13l8 6"/></svg>`}</div><b class="m">${v}</b><span>${l}</span></div>`).join("")}</div></div>`;
+</script></body></html>

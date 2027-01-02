@@ -4,6 +4,8 @@ Optivance follows **Architecture Specification v1.2** (`research/phase-2/ARCHITE
 
 ---
 
+<p align="center"><img src="../assets/github/architecture-overview.svg" alt="Optivance five-engine architecture" width="100%" /></p>
+
 ## 1. End-to-End Data & Security Flow
 
 ```mermaid
