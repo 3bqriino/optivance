@@ -26,20 +26,24 @@ def compare_projects(out_dir: str | Path, *, names: dict[str, str] | None = None
             s = read_json(d / "summary.json", None)
             if s:
                 sc = s.get("severity_counts") or {}
-                history.append({"period": d.name, "health_index": s.get("health_index"), "critical": sc.get("Critical", 0),
+                history.append({"period": d.name, "health_index": s.get("health_index"),
+                                "health_method": int(s.get("health_method") or 1), "critical": sc.get("Critical", 0),
                                 "high": sc.get("High", 0), "indexable_pages": s.get("indexable_pages"),
                                 "pages_crawled": s.get("pages_crawled"), "ai_readiness_score": s.get("ai_readiness_score")})
         if not history:
             continue
-        first, last = history[0], history[-1]
+        last = history[-1]
+        # The scoring method changed after v1.5.1-beta.1: only months scored the same way are compared.
+        same = [h for h in history if h["health_method"] == last["health_method"] and h["health_index"] is not None]
         tasks = TaskStore(cdir / "tasks.json").summary() if (cdir / "tasks.json").is_file() else None
         projects.append({
             "id": cdir.name, "name": (names or {}).get(cdir.name, cdir.name), "latest": last, "history": history,
-            "health_change_since_first": round(last["health_index"] - first["health_index"], 1) if len(history) > 1 else None,
-            "health_change_last_month": round(last["health_index"] - history[-2]["health_index"], 1) if len(history) > 1 else None,
+            "health_change_since_first": round(same[-1]["health_index"] - same[0]["health_index"], 1) if len(same) > 1 else None,
+            "health_change_last_month": (round(last["health_index"] - history[-2]["health_index"], 1)
+                                         if len(same) > 1 and history[-2] in same and last in same else None),
             "tasks": tasks,
         })
-    projects.sort(key=lambda p: (p["latest"]["health_index"], p["id"]))
+    projects.sort(key=lambda p: (101 if p["latest"]["health_index"] is None else p["latest"]["health_index"], p["id"]))
     newest = max((p["latest"]["period"] for p in projects), default=None)
     for p in projects:
         p["outdated"] = p["latest"]["period"] != newest
@@ -79,7 +83,8 @@ def render_comparison_html(cmp: dict[str, Any], *, brand: Brand, language: str =
         rows.append("<tr>" + "".join(f"<td>{c}</td>" for c in [
             f"<strong>{e(p['name'])}</strong>{old}", f"<strong>{e(l['health_index'])}</strong>",
             delta(p["health_change_last_month"]), delta(p["health_change_since_first"]),
-            sparkline([h["health_index"] for h in p["history"]], color=brand.accent), e(l["critical"]), e(l["high"]),
+            sparkline([h["health_index"] for h in p["history"]
+                       if h["health_method"] == l["health_method"] and h["health_index"] is not None], color=brand.accent), e(l["critical"]), e(l["high"]),
             e(t["open"] + t["in_progress"]) if t else "—", e(t["overdue"]) if t else "—", e(t["done"]) if t else "—"]) + "</tr>")
     note = ("المواقع بتختلف في الحجم وحدود الفحص، فقارن كل عميل بنفسه الأول." if ar else cmp["note"])
     return f"""<!doctype html><html lang="{'ar' if ar else 'en'}" dir="{'rtl' if ar else 'ltr'}"><head><meta charset="utf-8">

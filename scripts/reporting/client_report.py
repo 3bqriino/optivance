@@ -18,7 +18,7 @@ from typing import Any
 
 from scripts.core.redaction import redact_data
 from scripts.reporting.branding import Brand, readable_on, strip_tool_name
-from scripts.reporting.prioritize import finding_key, health_index, normalize_key, prioritize_findings
+from scripts.reporting.prioritize import comparable_health, finding_key, health_index, normalize_key, prioritize_findings
 
 MAX_LOGO_BYTES = 600_000
 _LOGO_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml",
@@ -107,6 +107,7 @@ def build_report_model(
     summary = {
         "site": (audit.get("website_profile") or {}).get("website_url") or meta.get("seed_url"),
         "health_index": None if unread else hi["health_index"],
+        "health_method": hi["method_version"],
         "severity_counts": hi["severity_counts"],
         "pages_crawled": meta.get("pages_processed") or len(inv),
         "indexable_pages": sum(1 for r in inv if r.get("indexability") == "indexable" and r.get("http_status") == 200),
@@ -165,7 +166,7 @@ def render_client_report_html(
         return f'<div class="card {cls}"><div class="v">{_esc(value)}</div><div class="l">{_esc(label)}</div>{delta}</div>'
 
     cards = "".join([
-        card(L["health"], "—" if s["health_index"] is None else s["health_index"], _delta(s["health_index"], prev.get("health_index"), higher_is_better=True), "big"),
+        card(L["health"], "—" if s["health_index"] is None else s["health_index"], _delta(s["health_index"], comparable_health(prev), higher_is_better=True), "big"),
         card(L["pages"], s["pages_crawled"]),
         card(L["indexable"], s["indexable_pages"], _delta(s["indexable_pages"], prev.get("indexable_pages"), higher_is_better=True)),
         card(L["critical"], sc.get("Critical", 0), _delta(sc.get("Critical", 0), psc.get("Critical") if prev else None, higher_is_better=False), "crit"),

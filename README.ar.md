@@ -22,7 +22,7 @@
   <a href="README.md">English</a> · <strong>العربية</strong> · <a href="https://optivance.3bqriino.com/ar">الموقع</a>
 </p>
 
-<p align="center"><img src="assets/github/readme-hero-ar.png" alt="واجهة Optivance: مؤشر الصحة 43.3، و31 مشكلة مترتبة بالأولوية، وطريقة حل المشكلة المختارة" width="100%" /></p>
+<p align="center"><img src="assets/github/readme-hero-ar.png" alt="واجهة Optivance: مؤشر الصحة 58، و31 مشكلة مترتبة بالأولوية، وطريقة حل المشكلة المختارة" width="100%" /></p>
 <p align="center"><sub>فحص حقيقي لمتجر تجريبي.</sub></p>
 
 ## بتشتغل إزاي
@@ -57,7 +57,7 @@ python -m optivance gui
 
 <p align="center"><img src="assets/github/readme-trust-ar.png" alt="على جهازك ومجانية، وقراءة بس، ومن غير أرقام متألفة" width="100%" /></p>
 
-259 اختبار · 16/16 اختبار معياري · [النتايج](docs/benchmarks.md) · [الأمان](SECURITY.md) · [الحدود المعروفة](docs/limitations.md)
+261 اختبار · 16/16 اختبار معياري · [النتايج](docs/benchmarks.md) · [الأمان](SECURITY.md) · [الحدود المعروفة](docs/limitations.md)
 
 ## الجاي
 

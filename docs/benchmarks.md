@@ -9,7 +9,7 @@
 | **Official Website & Docs** | [optivance.3bqriino.com](https://optivance.3bqriino.com) (Bilingual EN / AR) |
 | **Runtime & Dependencies** | Python 3.11+ standard library only — **`0` mandatory third-party packages** (`dependencies = []`) |
 | **Architecture** | **5 Engines** • **26 Modules** • **3 Runtime Tiers** • **5 Draft 2020-12 Schemas** • **4 Safety Modes** |
-| **Test & Security Suites** | **`259/259`** strict tests passing (`-W error`) • **`154`** zero-dep `--without-pip` tests • **`59/59`** security tests |
+| **Test & Security Suites** | **`261/261`** strict tests passing (`-W error`) • **`154`** zero-dep `--without-pip` tests • **`59/59`** security tests |
 | **Local Ground-Truth Benchmarks** | **`16/16`** synthetic fixtures (`F01`–`F16`) • **`100%`** 1-to-1 Precision & Recall • **`41/41`** `AuditGate` verified |
 | **Held-Out Routing & Footprint** | **`97.78%`** (`44/45`) routing accuracy • `SKILL.md` **`890` tokens** (`< 3,500` target) |
 

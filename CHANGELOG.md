@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- Health index: each distinct issue now counts once, weighted by how many URLs it touches, instead of once per page. Large sites no longer fall to 0 because of one small repeated issue. Saved reports keep their old score, and old and new scores are never compared: month-over-month arrows restart with the first new report.
+
 ### Fixed
 - A URL that redirects to another crawled page (such as `/blog` to `/blog/`) was treated as a second copy of it, which produced false duplicate title, duplicate page, hreflang and cannibalization issues. It is now counted once, as a redirect.
 
