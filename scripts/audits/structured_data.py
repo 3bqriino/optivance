@@ -23,7 +23,7 @@ from typing import Any
 from scripts.core.contracts import SCHEMA_VERSION
 from scripts.core.redaction import redact_text, redact_url
 from scripts.core.trust_boundaries import TrustLevel, wrap_untrusted_content
-from scripts.crawler.crawl_site import CrawlResult
+from scripts.crawler.crawl_site import CrawlResult, is_redirect_alias
 
 _SD_POLICY_REF = "https://developers.google.com/search/docs/appearance/structured-data/sd-policies"
 
@@ -111,7 +111,7 @@ def audit_structured_data(crawl: CrawlResult) -> StructuredDataAuditResult:
 
     for url in sorted(crawl.pages):
         page = crawl.pages[url]
-        if page.http_status != 200 or page.extracted is None:
+        if page.http_status != 200 or page.extracted is None or is_redirect_alias(crawl, url):
             continue
         ext = page.extracted
         obs = page.observed_at or now_iso

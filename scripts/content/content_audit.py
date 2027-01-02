@@ -15,7 +15,7 @@ from typing import Any
 
 from scripts.core.contracts import SCHEMA_VERSION
 from scripts.core.redaction import redact_url
-from scripts.crawler.crawl_site import CrawlResult
+from scripts.crawler.crawl_site import CrawlResult, is_redirect_alias
 from scripts.search.keyword_research import _meaningful_tokens, classify_search_intent, detect_query_language
 
 _HELPFUL_CONTENT_REF = "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
@@ -69,7 +69,7 @@ def build_content_inventory(
 
     for url in sorted(crawl.pages):
         page = crawl.pages[url]
-        if page.http_status != 200 or page.extracted is None:
+        if page.http_status != 200 or page.extracted is None or is_redirect_alias(crawl, url):
             continue
         ext = page.extracted
         title = (ext.title or "").strip()

@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 
 from scripts.core.http_client import SafeHTTPClient
 from scripts.core.redaction import redact_url
-from scripts.crawler.crawl_site import CrawledPage, CrawlResult
+from scripts.crawler.crawl_site import CrawledPage, CrawlResult, is_redirect_alias
 from scripts.discovery.robots_parser import RobotsTxtParser
 
 DISCOVERABILITY_VERSION = "1.0.0"
@@ -235,7 +235,8 @@ def analyze_ai_discoverability(
     if robots is None and crawl.robots_results:
         robots = next(iter(crawl.robots_results.values())).parser
 
-    page_results = [r for r in (evaluate_page(crawl.pages[u], robots) for u in sorted(crawl.pages)) if r]
+    page_results = [r for r in (evaluate_page(crawl.pages[u], robots) for u in sorted(crawl.pages)
+                                if not is_redirect_alias(crawl, u)) if r]
 
     engines: dict[str, Any] = {}
     for engine, roles in ENGINE_CRAWLERS.items():

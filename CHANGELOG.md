@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- A URL that redirects to another crawled page (such as `/blog` to `/blog/`) was treated as a second copy of it, which produced false duplicate title, duplicate page, hreflang and cannibalization issues. It is now counted once, as a redirect.
+
 ## [1.5.1-beta.1] — Beta: No score without evidence
 
 Version moves from `1.5.0-beta.1` to `1.5.1-beta.1` (PEP 440 `1.5.1b1`).

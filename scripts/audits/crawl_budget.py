@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from scripts.audits.faceted_navigation import param_role
 from scripts.audits.finding_builder import make_finding, utc_now_iso
 from scripts.core.redaction import redact_url
-from scripts.crawler.crawl_site import CrawlResult
+from scripts.crawler.crawl_site import CrawlResult, is_redirect_alias
 
 _BUDGET_REF = "https://developers.google.com/search/docs/crawling-indexing/large-site-managing-crawl-budget"
 _LOG_RE = re.compile(
@@ -89,7 +89,7 @@ def audit_crawl_budget(crawl: CrawlResult, *, log_summary: dict[str, Any] | None
         st = page.http_status
         if st is None:
             kinds["not_fetched"] += 1
-        elif 300 <= st < 400 or (page.redirect_chain and len(page.redirect_chain) > 1):
+        elif 300 <= st < 400 or is_redirect_alias(crawl, url) or (page.redirect_chain and len(page.redirect_chain) > 1):
             kinds["redirect"] += 1
         elif st >= 400:
             kinds["error"] += 1
