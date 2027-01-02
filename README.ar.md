@@ -67,7 +67,7 @@ python -m optivance gui
 
 ---
 
-Optivance لسه **بيتا**: الأوامر والتقارير ممكن تتغير. لقيت مشكلة؟ [افتح Issue](https://github.com/3bqriino/optivance/issues).
+أداة Optivance لسه **بيتا**: الأوامر والتقارير ممكن تتغير. لقيت مشكلة؟ [افتح Issue](https://github.com/3bqriino/optivance/issues).
 
 [البداية السريعة](docs/quickstart.md) · [المعمارية](docs/architecture.md) · [سجل التغييرات](CHANGELOG.md) · [المساهمة](CONTRIBUTING.md) · [رخصة MIT](LICENSE) · [المصادر](SOURCES.md)
 
