@@ -15,18 +15,18 @@ from scripts.content.content_audit import audit_content
 from scripts.content.content_briefs import generate_content_brief
 from scripts.content.topic_clustering import build_topic_clusters
 from scripts.core.budgets import BudgetConfig, ExecutionBudget
-from scripts.core.errors import OptivanceError, URLValidationError, emit_error
+from scripts.core.errors import OptivanceError, SiteNotReadError, URLValidationError, emit_error
 from scripts.core.http_client import DEFAULT_USER_AGENT, SafeHTTPClient
 from scripts.core.serialization import dumps_deterministic
 from scripts.core.url_safety import build_scoped_local_target
-from scripts.crawler.crawl_site import CrawlConfig, crawl_site
+from scripts.crawler.crawl_site import CrawlConfig, crawl_site, unread_site_reason
 from scripts.discovery.sitemap_index import discover_sitemaps_from_url, url_origin
 from scripts.growth.distribution import REPURPOSE_FORMATS, repurpose_content
 from scripts.growth.experiments import GrowthExperiment
 from scripts.growth.link_pr import discover_link_opportunities, generate_pr_angles
 from scripts.growth.sxo_cro import assess_sxo_and_cro
 from scripts.reporting.opportunity_model import build_unified_opportunities
-from scripts.reporting.technical_audit import render_markdown_report, run_technical_audit
+from scripts.reporting.technical_audit import ensure_site_read, render_markdown_report, run_technical_audit
 from scripts.search.competitor_analysis import (
     analyze_competitor_gaps,
     crawl_competitor_public_content,
@@ -182,6 +182,8 @@ def _crawl_for_analysis(args: argparse.Namespace) -> tuple[Any, dict[str, Any] |
             f"Seed URL was blocked by safety policy ({crawl.seed_block_reason}); 0 pages fetched.",
             reason=str(crawl.seed_block_reason or "policy_blocked"),
         )
+    if unread := unread_site_reason(crawl):
+        raise SiteNotReadError(args.url, unread)
     if seeding is not None:
         seeding["sitemap_lastmod"] = lastmod
     return crawl, seeding
@@ -692,6 +694,7 @@ def main(argv: list[str] | None = None) -> int:
                         "Pass --allow-local-targets for controlled local testing.",
                         reason=str(reason),
                     )
+                ensure_site_read(report)
                 return 0
             _write_output(rendered, args.output)
             return 0
@@ -791,6 +794,7 @@ def main(argv: list[str] | None = None) -> int:
                 max_pages=args.max_pages,
                 allow_local_targets=args.allow_local_targets,
             )
+            ensure_site_read(tech)
             kw_res = analyze_keywords(_load_keywords_file(args.keywords)) if args.keywords else None
             unified = build_unified_opportunities(
                 technical_findings=tech.findings,
@@ -1017,6 +1021,11 @@ def main(argv: list[str] | None = None) -> int:
             if crawls[0].seed_policy_blocked:
                 raise URLValidationError(f"Seed URL was blocked by safety policy ({crawls[0].seed_block_reason}).",
                                          reason=str(crawls[0].seed_block_reason or "policy_blocked"))
+            if unread := unread_site_reason(crawls[0]):
+                raise SiteNotReadError(sites[0], unread)
+            for site_url, c in zip(sites[1:], crawls[1:]):
+                if unread := unread_site_reason(c):
+                    print(f"[optivance] {site_url} could not be read ({unread}); it is missing from the comparison.", file=sys.stderr)
             rep = analyze_competitors_deep(crawls[0], crawls[1:], rankings=rankings, rankings_rejected=rejected)
             rendered = (
                 render_competitors_markdown(rep) if args.format == "markdown" else dumps_deterministic(rep, indent=2) + "\n"
@@ -1042,6 +1051,7 @@ def main(argv: list[str] | None = None) -> int:
                     "Pass --allow-local-targets for controlled local testing.",
                     reason=str(audit.crawl_metadata.get("seed_block_reason") or "policy_blocked"),
                 )
+            ensure_site_read(audit)
             checks = run_structure_checks(audit.crawl, log_summary=log_summary, only=args.only or ST_CHECKS)
             gate = AuditGate(default_mode=ExecutionMode.DISCOVERY)
             accepted = [f for f in deduplicate_and_prioritize_findings(checks.pop("findings"))
@@ -1086,6 +1096,7 @@ def main(argv: list[str] | None = None) -> int:
                     "Pass --allow-local-targets for controlled local testing.",
                     reason=str(audit.crawl_metadata.get("seed_block_reason") or "policy_blocked"),
                 )
+            ensure_site_read(audit)
             checks = run_store_content_checks(
                 audit.crawl, http_client=client, sitemap_lastmod=audit.sitemap_lastmod,
                 image_size_checks=args.image_checks, gsc_rows=gsc_rows, only=args.only or CHECKS,

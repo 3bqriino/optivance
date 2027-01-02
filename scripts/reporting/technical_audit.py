@@ -16,10 +16,11 @@ from scripts.audits.structured_data import audit_structured_data
 from scripts.core.audit_gate import AuditGate, ExecutionMode
 from scripts.core.budgets import BudgetConfig, ExecutionBudget
 from scripts.core.contracts import SCHEMA_VERSION
+from scripts.core.errors import SiteNotReadError
 from scripts.core.http_client import DEFAULT_USER_AGENT, SafeHTTPClient
 from scripts.core.redaction import redact_data, redact_url
 from scripts.core.url_safety import build_scoped_local_target, validate_url_syntax
-from scripts.crawler.crawl_site import CrawlConfig, CrawlResult, crawl_site
+from scripts.crawler.crawl_site import CrawlConfig, CrawlResult, crawl_site, unread_site_reason
 from scripts.discovery.robots_parser import fetch_and_parse_robots
 from scripts.discovery.sitemap_index import discover_sitemaps_from_url
 from scripts.performance.cwv_evidence import collect_local_performance_observations
@@ -407,7 +408,9 @@ def run_technical_audit(
         structure_summary = st
 
     # OPT-04: Emit one sitewide Informational finding if no sitemap found after attempting conventional paths
-    if sitemap_discovery_source == "none" and sitemap_attempted and not crawl.seed_policy_blocked:
+    # A site that never answered gives no evidence about its sitemap.
+    got_any_response = any(p.http_status for p in crawl.pages.values()) or robots_res.parser.fetch_status != "fail_closed_network"
+    if sitemap_discovery_source == "none" and sitemap_attempted and not crawl.seed_policy_blocked and got_any_response:
         raw_findings.append(
             {
                 "schema_version": SCHEMA_VERSION,
@@ -591,11 +594,19 @@ def run_technical_audit(
             "stopped_reason": crawl.stopped_reason,
             "seed_policy_blocked": crawl.seed_policy_blocked,
             "seed_block_reason": crawl.seed_block_reason,
+            "unread_reason": unread_site_reason(crawl),
             "warnings": list(crawl.warnings),
             "budget_snapshot": client.budget.snapshot() if client.budget is not None else None,
         },
         execution_mode=ExecutionMode.DISCOVERY.value,
     )
+
+
+def ensure_site_read(audit: TechnicalAuditReport) -> None:
+    """Raise when not a single page could be read, so no command reports on a site it never saw."""
+    reason = audit.crawl_metadata.get("unread_reason")
+    if reason:
+        raise SiteNotReadError(str(audit.crawl_metadata.get("seed_url")), str(reason))
 
 
 def render_markdown_report(report: TechnicalAuditReport) -> str:

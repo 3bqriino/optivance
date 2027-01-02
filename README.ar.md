@@ -57,7 +57,7 @@ python -m optivance gui
 
 <p align="center"><img src="assets/github/readme-trust-ar.png" alt="على جهازك ومجانية، وقراءة بس، ومن غير أرقام متألفة" width="100%" /></p>
 
-253 اختبار · 16/16 اختبار معياري · [النتايج](docs/benchmarks.md) · [الأمان](SECURITY.md) · [الحدود المعروفة](docs/limitations.md)
+258 اختبار · 16/16 اختبار معياري · [النتايج](docs/benchmarks.md) · [الأمان](SECURITY.md) · [الحدود المعروفة](docs/limitations.md)
 
 ## الجاي
 

@@ -102,9 +102,11 @@ def build_report_model(
     hi = health_index(findings)
     inv = audit.get("url_inventory") or []
     meta = audit.get("crawl_metadata") or {}
+    # No page read means no evidence: the score is unknown, never a perfect 100.
+    unread = bool(inv) and not any(r.get("http_status") == 200 for r in inv)
     summary = {
         "site": (audit.get("website_profile") or {}).get("website_url") or meta.get("seed_url"),
-        "health_index": hi["health_index"],
+        "health_index": None if unread else hi["health_index"],
         "severity_counts": hi["severity_counts"],
         "pages_crawled": meta.get("pages_processed") or len(inv),
         "indexable_pages": sum(1 for r in inv if r.get("indexability") == "indexable" and r.get("http_status") == 200),
@@ -163,7 +165,7 @@ def render_client_report_html(
         return f'<div class="card {cls}"><div class="v">{_esc(value)}</div><div class="l">{_esc(label)}</div>{delta}</div>'
 
     cards = "".join([
-        card(L["health"], s["health_index"], _delta(s["health_index"], prev.get("health_index"), higher_is_better=True), "big"),
+        card(L["health"], "—" if s["health_index"] is None else s["health_index"], _delta(s["health_index"], prev.get("health_index"), higher_is_better=True), "big"),
         card(L["pages"], s["pages_crawled"]),
         card(L["indexable"], s["indexable_pages"], _delta(s["indexable_pages"], prev.get("indexable_pages"), higher_is_better=True)),
         card(L["critical"], sc.get("Critical", 0), _delta(sc.get("Critical", 0), psc.get("Critical") if prev else None, higher_is_better=False), "crit"),

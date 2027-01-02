@@ -45,6 +45,7 @@ def _run_job(job: dict[str, Any], url: str, max_pages: int, ai: bool, allow_loca
     from scripts.agency.tasks import TaskStore
     from scripts.ai_visibility.ai_discoverability import analyze_ai_discoverability
     from scripts.core.budgets import BudgetConfig, ExecutionBudget
+    from scripts.core.errors import SiteNotReadError
     from scripts.core.http_client import DEFAULT_USER_AGENT, SafeHTTPClient
     from scripts.core.url_safety import build_scoped_local_target
     from scripts.reporting.client_report import build_report_model
@@ -62,6 +63,9 @@ def _run_job(job: dict[str, Any], url: str, max_pages: int, ai: bool, allow_loca
         audit = run_technical_audit(url, http_client=client, max_pages=max_pages, max_depth=4)
         if audit.crawl_metadata.get("seed_policy_blocked"):
             raise RuntimeError(f"URL blocked by safety policy ({audit.crawl_metadata.get('seed_block_reason')}).")
+        if audit.crawl_metadata.get("unread_reason"):
+            job["error_code"] = "site_not_read"
+            raise SiteNotReadError(url, str(audit.crawl_metadata["unread_reason"]))
         job["stage"] = "analyzing"
         audit_dict = audit.to_dict()
         disc = analyze_ai_discoverability(audit.crawl) if ai and audit.crawl is not None else None
@@ -86,7 +90,7 @@ def _tasks_view(url: str) -> dict[str, Any]:
 
 
 def _job_view(job: dict[str, Any]) -> dict[str, Any]:
-    view = {k: job.get(k) for k in ("id", "url", "status", "stage", "error", "started_at", "finished_at", "max_pages")}
+    view = {k: job.get(k) for k in ("id", "url", "status", "stage", "error", "error_code", "started_at", "finished_at", "max_pages")}
     b = job.get("budget")
     if b is not None:
         snap = b.snapshot()

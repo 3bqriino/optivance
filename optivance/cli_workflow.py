@@ -158,7 +158,7 @@ def _client(seed: str | None, *, requests: int, seconds: float, local: bool) -> 
 
 
 def _audit(url: str, args: argparse.Namespace, *, checks: bool = False) -> Any:
-    from scripts.reporting.technical_audit import run_technical_audit
+    from scripts.reporting.technical_audit import ensure_site_read, run_technical_audit
 
     client = _client(url, requests=args.max_pages * 2 + 40, seconds=args.max_seconds, local=args.allow_local_targets)
     audit = run_technical_audit(url, http_client=client, max_pages=args.max_pages, max_depth=args.max_depth,
@@ -166,6 +166,7 @@ def _audit(url: str, args: argparse.Namespace, *, checks: bool = False) -> Any:
     if audit.crawl_metadata.get("seed_policy_blocked"):
         reason = str(audit.crawl_metadata.get("seed_block_reason") or "policy_blocked")
         raise URLValidationError(f"Seed URL was blocked by safety policy ({reason}).", reason=reason)
+    ensure_site_read(audit)
     return audit
 
 

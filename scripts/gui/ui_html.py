@@ -268,7 +268,7 @@ const T = {
   budget:"ميزانية الزحف",waste:"روابط ضايعة",redirLinks:"روابط لتحويلات",quality:"جودة المحتوى",dups:"صفحات شبه متطابقة",unans:"أسئلة من غير إجابة",thin:"مقالات قصيرة",
   noData:"مفيش بيانات للقسم ده في الفحص ده.",
   ai:"محركات الإجابة بالذكاء الاصطناعي",readyScore:"جاهزية الموقع",aiNote:"ده بيقيس هل ChatGPT وGemini وغيرهم يقدروا يوصلوا للموقع ويقروه. الظهور الفعلي في الإجابات بيتقاس بس من اختبارات AI Tracker المسجلة.",aiOff:"فعّل «جاهزية الذكاء الاصطناعي» قبل الفحص عشان القسم ده يظهر.",
-  pdfFail:"مفيش متصفح Edge/Chrome للـ PDF؛ هيتفتح التقرير HTML واطبعه PDF.",busy:"فيه فحص شغال دلوقتي.",
+  pdfFail:"مفيش متصفح Edge/Chrome للـ PDF؛ هيتفتح التقرير HTML واطبعه PDF.",busy:"فيه فحص شغال دلوقتي.",notRead:"ماقدرناش نقرا أي صفحة من الموقع، فمفيش درجة ولا نتايج. اتأكد إن الرابط صح وإن الموقع شغال ومش مانع برامج الزحف، وجرّب تاني.",
   foot:"Optivance نسخة بيتا. النتائج ملاحظات من فحص محدود، مش بيانات ترتيب أو زيارات."},
  en:{dir:"ltr",other:"عربي",kick:"Open-source SEO · runs on your computer",h1a:"Audit your site,",h1b:"and know what to fix first",
   sub:"Paste a URL and start. Issues come sorted by priority, each with its cause and fix, and never with made-up numbers.",
@@ -294,7 +294,7 @@ const T = {
   budget:"Crawl budget",waste:"wasted URLs",redirLinks:"links to redirects",quality:"Content quality",dups:"near-duplicate pairs",unans:"unanswered questions",thin:"thin articles",
   noData:"No data for this section in this audit.",
   ai:"AI answer engines",readyScore:"Site readiness",aiNote:"This measures whether ChatGPT, Gemini and others can reach and read the site. Actual appearance in answers is measured only by recorded AI Tracker tests.",aiOff:"Turn on \"AI readiness\" before the audit to see this section.",
-  pdfFail:"No Edge/Chrome found for PDF; opening the HTML report, print it as PDF.",busy:"An audit is already running.",
+  pdfFail:"No Edge/Chrome found for PDF; opening the HTML report, print it as PDF.",busy:"An audit is already running.",notRead:"We could not read any page of this site, so there is no score and no results. Check that the address is right, the site is online and it does not block crawlers, then try again.",
   foot:"Optivance is in beta. Results are observations from a bounded crawl, not ranking or traffic data."}
 };
 let lang = (navigator.language||"ar").startsWith("ar") ? "ar" : "en";
@@ -333,7 +333,7 @@ async function poll(){
     $("pstage").textContent = (L[j.stage]||j.stage) + "…";
     $("ptext").textContent = p.requests + " " + L.req + " · " + Math.round(p.elapsed_seconds) + " " + L.sec; }
   if (j.status === "running") return setTimeout(poll, 900);
-  if (j.status === "failed") return fail(j.error);
+  if (j.status === "failed") return fail(j.error_code === "site_not_read" ? L.notRead : j.error);
   $("barfill").style.width = "100%"; setTimeout(() => $("prog").style.display = "none", 600); $("go").disabled = false;
   data = j; render(); $("results").scrollIntoView({behavior:"smooth", block:"start"});
 }

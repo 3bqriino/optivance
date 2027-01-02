@@ -132,6 +132,19 @@ class HttpClientError(OptivanceError):
         super().__init__(message, details=merged)
 
 
+class SiteNotReadError(OptivanceError):
+    """Raised when a crawl could not read a single page, so nothing can be scored or reported."""
+
+    def __init__(self, site: str, reason: str) -> None:
+        self.reason = reason
+        super().__init__(
+            f"Could not read any page of {site} ({reason}). No score was calculated. "
+            "Check the address and that the site is online and lets crawlers in, then run it again.",
+            code="SITE_NOT_READ",
+            details={"reason": reason},
+        )
+
+
 class BudgetExceededError(OptivanceError):
     """Raised when a request, host, byte, redirect, or time budget is exceeded."""
 

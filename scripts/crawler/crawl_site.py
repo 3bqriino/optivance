@@ -168,6 +168,25 @@ def _classify_indexability(
     return "indexable"
 
 
+def unread_site_reason(crawl: CrawlResult) -> str | None:
+    """Why no page could be read, or ``None`` when at least one page returned HTTP 200.
+
+    Without a single readable page there is no evidence, so callers must not show a score.
+    """
+    if any(p.http_status == 200 for p in crawl.pages.values()):
+        return None
+    if crawl.seed_policy_blocked:
+        return str(crawl.seed_block_reason or "policy_blocked")
+    for p in sorted(crawl.pages.values(), key=lambda p: p.crawl_depth or 0):
+        if p.http_status:
+            return f"http_{p.http_status}"
+        if p.crawlability == "blocked_by_robots":
+            return "blocked_by_robots"
+        if p.error_reason:
+            return p.error_reason
+    return "no_response"
+
+
 def crawl_site(
     seed_url: str,
     *,
