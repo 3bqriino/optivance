@@ -20,7 +20,7 @@ from scripts.core.errors import SiteNotReadError
 from scripts.core.http_client import DEFAULT_USER_AGENT, SafeHTTPClient
 from scripts.core.redaction import redact_data, redact_url
 from scripts.core.url_safety import build_scoped_local_target, validate_url_syntax
-from scripts.crawler.crawl_site import CrawlConfig, CrawlResult, crawl_site, unread_site_reason
+from scripts.crawler.crawl_site import CrawlConfig, CrawlResult, crawl_site, is_redirect_alias, unread_site_reason
 from scripts.discovery.robots_parser import fetch_and_parse_robots
 from scripts.discovery.sitemap_index import discover_sitemaps_from_url
 from scripts.performance.cwv_evidence import collect_local_performance_observations
@@ -448,7 +448,8 @@ def run_technical_audit(
         )
 
     # F3 — Surface date-context and structured-data availability from answer readiness
-    pages_200 = [crawl.pages[u] for u in sorted(crawl.pages) if crawl.pages[u].http_status == 200]
+    pages_200 = [crawl.pages[u] for u in sorted(crawl.pages)
+                 if crawl.pages[u].http_status == 200 and not is_redirect_alias(crawl, u)]
     readiness_obs = [evaluate_answer_readiness(p) for p in pages_200]
     pages_with_date = [r.url for r in readiness_obs if r.has_explicit_date_context]
     pages_missing_date = [r.url for r in readiness_obs if not r.has_explicit_date_context]

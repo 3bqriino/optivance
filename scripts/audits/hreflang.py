@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from scripts.core.contracts import SCHEMA_VERSION
 from scripts.core.errors import URLValidationError
 from scripts.core.redaction import redact_url
-from scripts.crawler.crawl_site import CrawlResult
+from scripts.crawler.crawl_site import CrawlResult, is_redirect_alias
 from scripts.discovery.url_discovery import normalize_url
 
 _HREFLANG_REF = "https://developers.google.com/search/docs/specialty/international/localized-versions"
@@ -72,6 +72,8 @@ def audit_hreflang(crawl: CrawlResult) -> list[dict[str, Any]]:
     annotations: dict[str, list[tuple[str, str, str]]] = {}
 
     for url, page in crawl.pages.items():
+        if is_redirect_alias(crawl, url):
+            continue
         items: list[tuple[str, str, str]] = []
         if page.extracted is not None:
             for code, target in page.extracted.hreflang_links:
@@ -301,7 +303,7 @@ def audit_hreflang(crawl: CrawlResult) -> list[dict[str, Any]]:
     path_groups: dict[str, list[tuple[str, str]]] = {}  # stripped_path -> [(primary_lang, url)]
     lang_pages: dict[str, list[str]] = {}
     for url, page in sorted(crawl.pages.items()):
-        if page.http_status != 200 or page.extracted is None:
+        if page.http_status != 200 or page.extracted is None or is_redirect_alias(crawl, url):
             continue
         raw_lang = (page.extracted.html_lang or "").strip()
         if not raw_lang or not is_valid_hreflang_code(raw_lang):

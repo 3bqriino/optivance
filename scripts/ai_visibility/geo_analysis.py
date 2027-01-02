@@ -20,7 +20,7 @@ from scripts.ai_visibility.ai_crawler_policy import AICrawlerPolicyReport, analy
 from scripts.ai_visibility.answer_readiness import AnswerReadinessResult, evaluate_answer_readiness
 from scripts.ai_visibility.entity_consistency import EntityConsistencyReport, check_entity_consistency
 from scripts.core.redaction import redact_url
-from scripts.crawler.crawl_site import CrawlResult
+from scripts.crawler.crawl_site import CrawlResult, is_redirect_alias
 from scripts.discovery.robots_parser import RobotsTxtParser
 
 GEO_SCORE_VERSION = "1.1.0"
@@ -184,7 +184,8 @@ def analyze_geo_readiness(
     citation_observations: list[AICitationObservation] | None = None,
 ) -> GEOReadinessReport:
     """Compute evidence-based GEO/AEO readiness without fabricating citations or rankings."""
-    pages_200 = [crawl.pages[u] for u in sorted(crawl.pages) if crawl.pages[u].http_status == 200]
+    pages_200 = [crawl.pages[u] for u in sorted(crawl.pages)
+                 if crawl.pages[u].http_status == 200 and not is_redirect_alias(crawl, u)]
     readiness_list = [evaluate_answer_readiness(p) for p in pages_200]
     entity_report = check_entity_consistency(
         crawl,

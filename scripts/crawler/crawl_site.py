@@ -168,6 +168,16 @@ def _classify_indexability(
     return "indexable"
 
 
+def is_redirect_alias(crawl: CrawlResult, url: str) -> bool:
+    """True when ``url`` redirects to another page of the same crawl.
+
+    Its content belongs to the destination, so content checks must not count it as a second page.
+    """
+    page = crawl.pages[url]
+    target = crawl.pages.get(page.final_url or url)
+    return bool(page.redirect_chain) and page.final_url != url and target is not None and target.http_status == 200
+
+
 def unread_site_reason(crawl: CrawlResult) -> str | None:
     """Why no page could be read, or ``None`` when at least one page returned HTTP 200.
 

@@ -51,7 +51,7 @@ Using an AI agent? Point Claude, Codex or Antigravity at this folder; it reads [
 
 <p align="center"><img src="assets/github/readme-trust-en.png" alt="Runs on your PC and free, read-only, and no fake data" width="100%" /></p>
 
-258 tests · 16/16 benchmarks · [results](docs/benchmarks.md) · [security](SECURITY.md) · [known limits](docs/limitations.md)
+259 tests · 16/16 benchmarks · [results](docs/benchmarks.md) · [security](SECURITY.md) · [known limits](docs/limitations.md)
 
 ## Roadmap
 

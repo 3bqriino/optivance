@@ -8,7 +8,7 @@ from typing import Any, Iterator
 
 from scripts.core.contracts import SCHEMA_VERSION
 from scripts.core.redaction import redact_url
-from scripts.crawler.crawl_site import CrawledPage, CrawlResult
+from scripts.crawler.crawl_site import CrawledPage, CrawlResult, is_redirect_alias
 
 
 def utc_now_iso() -> str:
@@ -70,10 +70,10 @@ def make_finding(
 
 
 def ok_pages(crawl: CrawlResult) -> Iterator[tuple[str, CrawledPage]]:
-    """Yield (url, page) for HTTP 200 pages with parsed HTML, in deterministic order."""
+    """Yield (url, page) for HTTP 200 pages with parsed HTML, in deterministic order, without redirect sources."""
     for url in sorted(crawl.pages):
         page = crawl.pages[url]
-        if page.http_status == 200 and page.extracted is not None:
+        if page.http_status == 200 and page.extracted is not None and not is_redirect_alias(crawl, url):
             yield url, page
 
 
