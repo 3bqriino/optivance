@@ -1,10 +1,10 @@
 ---
 name: optivance
-description: Open-source SEO, GEO, AEO & Organic Growth Intelligence for AI agents (v1.5.1-beta.1, beta). Zero-dependency Python 3.11+ core covering technical SEO, Arabic query intelligence, competitor gaps, AI answer-engine readiness and AI Tracker, monitoring, client reports (HTML/PDF), local GUI, stores & content (e-commerce, facets, freshness, cannibalization), structure & links (internal links, schema generator, topics, E-E-A-T), tasks, fix proposals, migrations, and F01-F16 benchmarks.
+description: Open-source SEO, GEO, AEO & Organic Growth Intelligence for AI agents (v1.5.2-beta.1, beta). Zero-dependency Python 3.11+ core covering technical SEO, Arabic query intelligence, competitor gaps, AI answer-engine readiness and AI Tracker, monitoring, client reports (HTML/PDF), local GUI, stores & content (e-commerce, facets, freshness, cannibalization), structure & links (internal links, schema generator, topics, E-E-A-T), tasks, fix proposals, migrations, and F01-F16 benchmarks.
 license: MIT
 compatibility: Requires Python 3.11+ standard library for Tier 1 technical SEO, search, content, GEO/AEO, organic growth, monitoring, reporting, and local benchmarking workflows.
 metadata:
-  version: "1.5.1-beta.1"
+  version: "1.5.2-beta.1"
   status: beta
   architecture_version: "1.2"
 ---
@@ -27,6 +27,6 @@ Optivance runs in **Discovery Mode (read-only)** by default using zero mandatory
 - **Tier 1 CLI (`optivance/__main__.py`):** `audit`, `keywords`, `topics`, `competitors`, `content`, `geo`, `opportunities`, `growth`, `providers`, `import csv`, `monitor`, `report render`, `clients`, `store`, `structure`, `tasks`, `kb`, `projects`, `fixes`, `migrate`, `changes`, `experiments`, `js`, `gui`, `benchmark`, `eval routing`, and `compat validate`.
 - **Official Rule References:** [Technical Rules](references/technical/RULES_REFERENCE.md) & [Search/Content/GEO Rules](references/search_content/RULES_REFERENCE.md).
 
-## Beta Scope (`v1.5.1-beta.1`)
+## Beta Scope (`v1.5.2-beta.1`)
 
 Optivance is in **beta**: features are implemented and tested locally, but interfaces and report formats may still change before a stable release. Live third-party OAuth host testing, live AI-API tracker runs (mock-tested only), and CMS execution plugins remain outside this beta.

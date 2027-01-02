@@ -4,7 +4,7 @@
 
 ## At a Glance
 
-| Dimension | Verified State (`v1.5.1-beta.1`, beta) |
+| Dimension | Verified State (`v1.5.2-beta.1`, beta) |
 |---|---|
 | **Official Website & Docs** | [optivance.3bqriino.com](https://optivance.3bqriino.com) (Bilingual EN / AR) |
 | **Runtime & Dependencies** | Python 3.11+ standard library only — **`0` mandatory third-party packages** (`dependencies = []`) |
