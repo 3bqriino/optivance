@@ -19,6 +19,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from scripts.core.serialization import dumps_deterministic
+from scripts.crawler.crawl_site import unread_site_reason
 from scripts.reporting.prioritize import normalize_key
 
 WATCH_VERSION = "1.0.0"
@@ -187,9 +188,12 @@ def compare_watch_snapshots(prev: dict[str, Any], cur: dict[str, Any]) -> dict[s
 def latest_snapshot(store_dir: Path, key: str) -> tuple[Path | None, dict[str, Any] | None]:
     d = store_dir / key / "snapshots"
     files = sorted(d.glob("*.json")) if d.exists() else []
-    if not files:
-        return None, None
-    return files[-1], json.loads(files[-1].read_text(encoding="utf-8"))
+    for path in reversed(files):
+        snap = json.loads(path.read_text(encoding="utf-8"))
+        # Older versions could save a snapshot of a site that was down; comparing with it hides real changes.
+        if any(p.get("status") == 200 for p in (snap.get("pages") or {}).values()):
+            return path, snap
+    return None, None
 
 
 def save_snapshot(store_dir: Path, snap: dict[str, Any]) -> Path:
@@ -205,6 +209,22 @@ def run_watch(audit: Any, store_dir: str | Path, *, important_urls: list[str] | 
     store = Path(store_dir)
     cur = build_watch_snapshot(audit, important_urls=important_urls)
     prev_path, prev = latest_snapshot(store, cur["site"])
+    unread = unread_site_reason(audit.crawl)
+    if unread:
+        # Keep the last good snapshot: an empty one would hide what changed once the site is back.
+        result = {
+            "status": "site_not_read",
+            "message": "No page could be read, so nothing was compared and the last good snapshot was kept.",
+            "summary": {"CRITICAL": 1, "WARNING": 0, "INFO": 0},
+            "alerts": [_alert("CRITICAL", "site_not_read", cur["seed_url"], f"No page of the site could be read ({unread}).")],
+            "site": cur["site"], "snapshot_path": None,
+            "previous_snapshot_path": str(prev_path) if prev_path else None,
+            "pages_crawled": cur["pages_crawled"], "indexable_pages": 0,
+        }
+        (store / cur["site"]).mkdir(parents=True, exist_ok=True)
+        (store / cur["site"] / "latest-alerts.json").write_text(
+            json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
+        return result
     saved = save_snapshot(store, cur)
     if prev is None:
         result = {

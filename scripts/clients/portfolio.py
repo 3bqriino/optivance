@@ -144,7 +144,7 @@ def run_portfolio(
             if meta.get("seed_policy_blocked"):
                 raise RuntimeError(f"URL blocked by safety policy ({meta.get('seed_block_reason')}).")
             if not any(r.get("http_status") == 200 for r in audit_dict.get("url_inventory") or []):
-                raise RuntimeError(f"No page could be fetched (crawl stopped: {meta.get('stopped_reason')}).")
+                raise RuntimeError(f"No page could be fetched ({meta.get('unread_reason') or meta.get('stopped_reason')}).")
             (pdir / "audit.json").write_text(json.dumps(audit_dict, ensure_ascii=False, indent=1), encoding="utf-8")
             disc = None
             if c.get("ai_readiness", defaults.get("ai_readiness", True)) and getattr(audit, "crawl", None) is not None:

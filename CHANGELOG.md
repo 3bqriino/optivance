@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- README (English and Arabic) is short and visual; details moved to `docs/features.md`, `docs/commands.md` and `docs/benchmarks.md`.
+
+### Fixed
+- A site that is offline, blocks crawlers or returns only errors no longer gets a health index of 100. The GUI says it could not be read, and audit commands exit with `SITE_NOT_READ` and no score.
+- `monitor watch` raises one critical `site_not_read` alert when the site is down and keeps the last good snapshot, so changes made during the outage are still found afterwards.
+
 ## [1.5.0-beta.1] — Beta: Agency workflow, changes & migrations
 
 Version moves from `1.3.0-beta.1` to `1.5.0-beta.1` (PEP 440 `1.5.0b1`): roadmap batches v1.4 and v1.5 in one release.
