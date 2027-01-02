@@ -10,7 +10,7 @@
 <h3 align="center">Free, open-source SEO tool. Runs on your computer.</h3>
 
 <p align="center">
-  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/version-v1.5.1--beta.1-FBC43A?style=flat-square&labelColor=111110" alt="v1.5.1-beta.1" /></a>
+  <a href="https://github.com/3bqriino/optivance/releases"><img src="https://img.shields.io/badge/version-v1.5.2--beta.1-FBC43A?style=flat-square&labelColor=111110" alt="v1.5.2-beta.1" /></a>
   <a href="https://github.com/3bqriino/optivance/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/3bqriino/optivance/ci.yml?branch=main&style=flat-square&label=CI&labelColor=111110&color=409A5D" alt="CI" /></a>
   <a href="docs/installation.md"><img src="https://img.shields.io/badge/python-3.11%2B-409A5D?style=flat-square&labelColor=111110" alt="Python 3.11+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-F5EFDF?style=flat-square&labelColor=111110" alt="MIT" /></a>
