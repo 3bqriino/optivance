@@ -107,7 +107,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 .row:hover{background:rgba(245,238,221,.04)}
 .row.sel{background:rgba(255,199,52,.07);box-shadow:inset 3px 0 0 var(--yellow)}
 [dir=rtl] .row.sel{box-shadow:inset -3px 0 0 var(--yellow)}
-.pr{min-width:38px;text-align:center;font-weight:800;font-size:11.5px;border-radius:8px;padding:4px 0;font-family:var(--mono)}
+.pr{display:inline-block;min-width:38px;text-align:center;font-weight:800;font-size:11.5px;border-radius:8px;padding:4px 0;font-family:var(--mono)}
 .pr.P1{background:var(--crit);color:#121212}.pr.P2{background:var(--high);color:#121212}
 .pr.P3{background:rgba(255,209,102,.16);color:var(--med)}.pr.P4{background:rgba(143,179,255,.12);color:var(--low)}
 .row .t{font-weight:650;font-size:14.5px;line-height:1.5}.row .m{font-size:12px;color:var(--dim);margin-top:3px}
