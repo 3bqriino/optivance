@@ -6,10 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.1-beta.1] — Beta: No score without evidence
+
+Version moves from `1.5.0-beta.1` to `1.5.1-beta.1` (PEP 440 `1.5.1b1`).
+
 ### Changed
 - README (English and Arabic) is short and visual; details moved to `docs/features.md`, `docs/commands.md` and `docs/benchmarks.md`.
 
 ### Fixed
+- The priority badge in the GUI issue details is no longer squashed.
 - A site that is offline, blocks crawlers or returns only errors no longer gets a health index of 100. The GUI says it could not be read, and audit commands exit with `SITE_NOT_READ` and no score.
 - `monitor watch` raises one critical `site_not_read` alert when the site is down and keeps the last good snapshot, so changes made during the outage are still found afterwards.
 
@@ -33,7 +38,6 @@ Version moves from `1.3.0-beta.1` to `1.5.0-beta.1` (PEP 440 `1.5.0b1`): roadmap
 - The site name was guessed as "Home" from titles like "Home | Site", which affected generated schema.
 - Arabic output no longer fails on Windows consoles and pipes that are not UTF-8.
 
-
 ## [1.3.0-beta.1] — Beta: Structure & links, redesigned GUI
 
 Version moves from `1.2.0-beta.1` to `1.3.0-beta.1` (PEP 440 `1.3.0b1`). Second batch of the free roadmap.
@@ -53,7 +57,6 @@ Version moves from `1.2.0-beta.1` to `1.3.0-beta.1` (PEP 440 `1.3.0b1`). Second 
 ### Changed
 - Cannibalization brand detection also treats title segments repeated across pages ("Topic | Brand") as brand words.
 - Freshness skips home and listing pages, which embed other pages' dates.
-
 
 ## [1.2.0-beta.1] — Beta: Stores & content
 
@@ -129,49 +132,7 @@ Optivance is now labelled **beta**. Version moves from `1.0.0-rc.2` to `1.1.0-be
 - Completed benchmark validity remediation (`P7-REVIEW-01` exact 1-to-1 bipartite matching & `P7-REVIEW-02` real Phase 3 `AuditGate.evaluate_finding()` verification accounting) with 10 regression tests in `tests/phase7/test_benchmark_validity.py`.
 - Produced final Phase 9 QA, security, license, dependency, GitHub readiness, and release-candidate reports under `reports/phase-9/`.
 
-## [Unreleased]
-
-## [1.5.0-beta.1] — Beta: Agency workflow, changes & migrations
-
-Version moves from `1.3.0-beta.1` to `1.5.0-beta.1` (PEP 440 `1.5.0b1`): roadmap batches v1.4 and v1.5 in one release.
-
-### Added
-- **Fix proposals** (`scripts/agency/fixes.py`, `fixes suggest|apply|revert`): ten fix types with cause (EN/AR), before/after and code. `apply` works on a local folder of HTML files only, for named ids with `--approved-by`; each edit has a log entry and a backup, and files that changed since are never overwritten.
-- **Tasks** (`scripts/agency/tasks.py`, `tasks`): synced from audits, never auto-closed, reopened when an issue returns; formula-safe CSV export.
-- **Knowledge base** (`scripts/agency/knowledge.py`, `kb`) and **project comparison** (`scripts/agency/compare.py`, `projects compare`, JSON or HTML).
-- **White-label** (`scripts/reporting/branding.py`): heading and accent colors with readable text, contact details, optional work plan (`include_tasks`), and no tool name unless `show_powered_by` is on.
-- **Migration assistant** (`scripts/changes/migration.py`, `migrate snapshot|map|check|rules|compare`).
-- **Competitor changes** (`scripts/changes/competitor_watch.py`, `competitors watch`).
-- **Change impact** (`scripts/changes/impact.py`, `changes timeline|log`) and **SEO experiments** (`scripts/changes/experiments.py`, `experiments`). Performance needs the owner's dated Search Console export; missing or partial windows are reported as unavailable.
-- **JavaScript pages** (`scripts/changes/js_pages.py`, `js scan|compare`). No browser is run on remote sites.
-- GUI: **Fixes** and **Tasks** tabs. Tasks are kept in `~/.optivance` (or `OPTIVANCE_HOME`).
-
-### Fixed
-- Monthly client reports and `monitor watch` treated an issue as new *and* resolved when only the count in its title changed ("104 image(s)" to "98 image(s)"). Issues now have a stable identity; older saved summaries still compare correctly.
-- The site name was guessed as "Home" from titles like "Home | Site", which affected generated schema.
-- Arabic output no longer fails on Windows consoles and pipes that are not UTF-8.
-
-
-## [1.3.0-beta.1] — Beta: Structure & links, redesigned GUI
-
-Version moves from `1.2.0-beta.1` to `1.3.0-beta.1` (PEP 440 `1.3.0b1`). Second batch of the free roadmap.
-
-### Added
-- **`structure audit` command** (`scripts/reporting/structure_links.py`): the six checks below on one bounded crawl; JSON or Markdown; `--only`, `--log`, `--schema-dir`. Also inside `audit` (`structure_summary`), the GUI and client reports.
-- **Internal link suggestions** (`scripts/audits/internal_links.py`): a target is suggested when >= 75% of its title/H1 topic words appear in the source's own text (template words on most pages removed); same language only; listing and utility pages excluded as sources; max 3 per source and 5 per target; weak pages (0-1 inbound links) with ready suggestions; vague anchor text (EN/AR).
-- **Schema generator** (`scripts/audits/schema_generator.py`): Organization/WebSite on home pages, BlogPosting for articles (declared dates and authors only), Product with offer placeholders, BreadcrumbList from crawled parent pages, FAQPage from answered question headings (with Google's current FAQ scope note), AboutPage/ContactPage; `FILL_IN` placeholders; required-property check.
-- **Topical authority map** (`scripts/content/topical_authority.py`): topics from shared title/H1 terms (brand, modifier and template words removed), hub page, hub coverage, link density, isolated pages, sub-topics and gap candidates.
-- **Crawl budget** (`scripts/audits/crawl_budget.py`): wasted share of fetched URLs, internal links to redirects, byte-identical pages, and a bounded common/combined access-log parser with per-bot hits labelled "claimed by user-agent".
-- **E-E-A-T evidence** (`scripts/content/eeat.py`): About/Contact/privacy/editorial/author pages from crawled pages and links, authors from JSON-LD, `<meta name="author">` or bylines, declared dates and external sources per article. Site findings need 2+ article pages.
-- **Content quality** (`scripts/content/content_quality.py`): near-duplicate pages after removing template words, question headings without a direct answer, skipped heading levels, thin articles (short and no lists, tables or images).
-- Shared page signals (`scripts/content/page_signals.py`): home and language roots, listing pages (section indexes, archives, `/desks/`, `/series/`), article detection, distinctive words.
-- HTML extractor: `<meta name="author">` and `<link rel="author">`.
-- **Redesigned GUI** (`scripts/gui/ui_html.py`): dark Optivance identity, health ring, severity bar, issue search, tabs for Stores & content, Structure & links (link suggestions, topic map, E-E-A-T checklist, copy-ready schema with clipboard fallback) and AI; still a single file with no external assets.
-
-### Changed
-- Cannibalization brand detection also treats title segments repeated across pages ("Topic | Brand") as brand words.
-- Freshness skips home and listing pages, which embed other pages' dates.
-
+## Before 1.0 (development phases)
 
 ### Added — Merged Phase 7 + Phase 8 (Measurement, Integrations, Monitoring, Benchmarking & Cross-Agent Validation)
 - Implemented Module 7.1 Provider Integration Foundation (`integrations/base.py`, `integrations/auth.py`): `ProviderAdapter`, 5-tier `FallbackLadder`, `QuotaTracker` with optional JSON persistence, opt-in `ProviderRegistry`, and least-privilege OAuth 2.0 read-only credential helpers.
