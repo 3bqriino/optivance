@@ -84,6 +84,23 @@ class TestPrioritize(unittest.TestCase):
         self.assertLess(health_index(fs)["health_index"], 100)
         self.assertEqual(health_index([])["health_index"], 100)
 
+    def test_one_repeated_issue_does_not_sink_a_large_site(self) -> None:
+        def f(title: str, sev: str, n: int = 1, url: str = "/") -> dict:
+            return {"category": "on_page", "finding_title": title, "severity": sev, "affected_url_count": n, "affected_url": url}
+
+        repeated = [f("Images missing sizes", "Low", url=f"/p{i}") for i in range(300)]
+        score = health_index(repeated)["health_index"]
+        self.assertGreater(score, 95)
+        # Split per page or aggregated, the same problem gives the same score.
+        self.assertEqual(score, health_index([f("Images missing sizes", "Low", 300)])["health_index"])
+        topics = [f(f'Topic "t{i}": {i + 3} pages are not tied together', "Low") for i in range(40)]
+        self.assertGreater(health_index(topics)["health_index"], 95)
+        # Spread and severity still matter, and different issues still add up.
+        self.assertLess(score, health_index(repeated[:1])["health_index"])
+        self.assertLess(health_index([f("Site is noindex", "Critical", 300)])["health_index"], 70)
+        many = [f(f"Issue {c}", "High", 50) for c in "abcdefgh"]
+        self.assertLess(health_index(many)["health_index"], 10)
+
 
 class TestClientsPortfolio(unittest.TestCase):
     def test_two_clients_one_failing_and_month_over_month(self) -> None:

@@ -116,10 +116,21 @@ class TestKnowledge(_Tmp):
 
 
 class TestCompareAndBranding(_Tmp):
-    def _month(self, client: str, period: str, health: float) -> None:
+    def _month(self, client: str, period: str, health: float | None, **extra) -> None:
         d = self.tmp / client / period
         d.mkdir(parents=True)
-        (d / "summary.json").write_text(json.dumps({"health_index": health, "severity_counts": {"Critical": 1}}), encoding="utf-8")
+        (d / "summary.json").write_text(json.dumps({"health_index": health, "severity_counts": {"Critical": 1}, **extra}), encoding="utf-8")
+
+    def test_scores_from_different_methods_are_never_compared(self) -> None:
+        self._month("alpha", "2026-11", 0.0)
+        self._month("alpha", "2026-12", 80.0, health_method=2)
+        p = compare_projects(self.tmp)["projects"][0]
+        self.assertIsNone(p["health_change_last_month"])
+        self.assertIsNone(p["health_change_since_first"])
+        self._month("alpha", "2027-01", 85.0, health_method=2)
+        cmp = compare_projects(self.tmp)
+        self.assertEqual((cmp["projects"][0]["health_change_last_month"], cmp["projects"][0]["health_change_since_first"]), (5.0, 5.0))
+        self.assertIn("80 → 85", render_comparison_html(cmp, brand=Brand(name="S")))
 
     def test_compare(self) -> None:
         for p, h in (("2026-01", 60.0), ("2026-02", 70.5), ("2026-03", 68.0)):

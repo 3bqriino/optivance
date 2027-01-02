@@ -20,7 +20,7 @@
   <strong>English</strong> · <a href="README.ar.md">العربية</a> · <a href="https://optivance.3bqriino.com">Website</a>
 </p>
 
-<p align="center"><img src="assets/github/readme-hero-en.png" alt="Optivance screen: a health index of 43.3, 31 issues sorted by priority, and how to fix the selected one" width="100%" /></p>
+<p align="center"><img src="assets/github/readme-hero-en.png" alt="Optivance screen: a health index of 58, 31 issues sorted by priority, and how to fix the selected one" width="100%" /></p>
 <p align="center"><sub>A real audit of a demo store.</sub></p>
 
 ## How it works
@@ -51,7 +51,7 @@ Using an AI agent? Point Claude, Codex or Antigravity at this folder; it reads [
 
 <p align="center"><img src="assets/github/readme-trust-en.png" alt="Runs on your PC and free, read-only, and no fake data" width="100%" /></p>
 
-259 tests · 16/16 benchmarks · [results](docs/benchmarks.md) · [security](SECURITY.md) · [known limits](docs/limitations.md)
+261 tests · 16/16 benchmarks · [results](docs/benchmarks.md) · [security](SECURITY.md) · [known limits](docs/limitations.md)
 
 ## Roadmap
 

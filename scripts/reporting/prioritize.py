@@ -21,6 +21,11 @@ BUCKETS = (("P1", 85.0, "Fix now"), ("P2", 50.0, "Fix next"), ("P3", 20.0, "Plan
 
 # Counts inside titles ("104 image(s) ...", "35% of ...") change every month while the issue stays the same.
 # HTTP status codes are part of the issue and are kept.
+# Names inside titles (Topic "x") tell copies of one issue apart; the health index treats them as one.
+_QUOTED = re.compile(r'"[^"]*"')
+# 1 = every finding penalized separately (up to v1.5.1-beta.1); 2 = each distinct issue once.
+# Scores from different versions are not comparable.
+HEALTH_METHOD = 2
 _COUNT = re.compile(r"(?<!HTTP )\b\d+(?:\.\d+)?\b")
 
 
@@ -71,11 +76,23 @@ def prioritize_findings(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+def comparable_health(summary: dict[str, Any] | None) -> float | None:
+    """A saved summary's health index, or ``None`` when it was calculated with another method."""
+    if not summary or int(summary.get("health_method") or 1) != HEALTH_METHOD:
+        return None
+    return summary.get("health_index")
+
+
 def health_index(findings: list[dict[str, Any]]) -> dict[str, Any]:
-    penalty = 0.0
+    # One issue counts once, weighted by how many URLs it touches. Counting every page's copy of the
+    # same small issue separately pushed any large site to 0.
+    worst: dict[str, float] = {}
+    reach: dict[str, int] = {}
     for f in findings:
-        w = HEALTH_PENALTY.get(str(f.get("severity") or "Medium"), 2.5)
-        penalty += w * min(3.0, 1.0 + math.log10(_affected(f)))
+        key = _QUOTED.sub("", finding_key(f))
+        worst[key] = max(worst.get(key, 0.0), HEALTH_PENALTY.get(str(f.get("severity") or "Medium"), 2.5))
+        reach[key] = reach.get(key, 0) + _affected(f)
+    penalty = sum(w * min(3.0, 1.0 + math.log10(reach[k])) for k, w in worst.items())
     score = round(max(0.0, 100.0 - penalty), 1)
     counts: dict[str, int] = {k: 0 for k in SEVERITY_WEIGHT}
     for f in findings:
@@ -83,5 +100,6 @@ def health_index(findings: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "health_index": score,
         "severity_counts": counts,
-        "method": "100 minus severity-weighted penalties scaled by affected URLs (internal Optivance heuristic).",
+        "method_version": HEALTH_METHOD,
+        "method": "100 minus one severity-weighted penalty per distinct issue, scaled by affected URLs (internal Optivance heuristic).",
     }

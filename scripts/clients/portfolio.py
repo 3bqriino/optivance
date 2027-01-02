@@ -25,6 +25,7 @@ from typing import Any
 
 from scripts.agency.tasks import TaskStore
 from scripts.reporting.branding import Brand, safe_color
+from scripts.reporting.prioritize import comparable_health
 from scripts.reporting.client_report import (
     build_report_model,
     html_to_pdf,
@@ -188,7 +189,7 @@ def run_portfolio(
                 {
                     "status": "ok",
                     "health_index": s["health_index"],
-                    "previous_health_index": (prev or {}).get("health_index"),
+                    "previous_health_index": comparable_health(prev),
                     "severity_counts": s["severity_counts"],
                     "indexable_pages": s["indexable_pages"],
                     "pages_crawled": s["pages_crawled"],
